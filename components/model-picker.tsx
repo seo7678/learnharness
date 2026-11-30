@@ -281,7 +281,7 @@ export function ModelControl({ chatId, onModelChange }: { chatId?: string; onMod
 					data-testid="stats-model"
 					onClick={() => openMenu("model")}
 					aria-expanded={open === "model"}
-				>{effectiveId ? prettyModel(effectiveId) : "—"}</ModelPickerPill>
+				>{effectiveId ? (entry?.name ?? prettyModel(effectiveId)) : "—"}</ModelPickerPill>
 			</Hint>
 			<Hint
 				// "Thinking" + its real shortcut via the registry (owner interlude
