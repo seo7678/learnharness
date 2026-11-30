@@ -186,7 +186,7 @@ test("pending → exact copy → submit → saved/answered copy never changes so
 	try {
 		await act(async () => root.render(<QuestionDock toolName="probe" toolCallId="escaped_code" input={input} expanded
 			dictationClaim={false} onExpand={() => {}} onSubmit={result => { answer = result; }} />));
-		const copy = () => host.querySelector<HTMLButtonElement>('[aria-label="Copy code"]')!;
+		const copy = () => host.querySelector<HTMLButtonElement>('[aria-label="코드 복사"]')!;
 		assert.ok(copy());
 		await act(async () => copy().click());
 		assert.equal(copies[0], body + "\n", "copied program is the native Markdown code source");

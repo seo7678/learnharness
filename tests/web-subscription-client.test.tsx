@@ -36,7 +36,7 @@ test("blocked popups do not start OAuth; failed login closes the reserved tab", 
 	const bridge = createWebChatGPTBridge(null);
 	window.open = () => null;
 	globalThis.fetch = async () => assert.fail("blocked popup must not start sign-in");
-	await assert.rejects(bridge.login(), /Allow a sign-in tab/);
+	await assert.rejects(bridge.login(), /로그인 탭을 열도록 허용한 뒤 다시 시도해 주세요/);
 	const tab = { opener: {}, closed: false, close() { this.closed = true; } };
 	window.open = (() => tab) as unknown as typeof window.open;
 	globalThis.fetch = async () => new Response(null, { status: 400 });
@@ -69,13 +69,13 @@ test("Electron dev uses its narrow external-browser bridge, without attempting a
 test("web notices identify the server machine and same-machine ChatGPT sign-in; desktop copy stays unchanged", async () => {
 	const { CHATGPT_NOTICE, chatGPTNotice } = await import("../components/settings/chatgpt-connection.tsx");
 	const { subscriptionNotice, subscriptionDisconnectCopy } = await import("../components/settings/subscription-connections.tsx");
-	assert.equal(chatGPTNotice(), CHATGPT_NOTICE); assert(CHATGPT_NOTICE.includes("on this device"));
-	assert(chatGPTNotice(true).includes("on the machine running LearnHarness"));
-	assert(chatGPTNotice(true).endsWith("Complete ChatGPT sign-in in a browser on that same machine."));
+	assert.equal(chatGPTNotice(), CHATGPT_NOTICE); assert(CHATGPT_NOTICE.includes("이 기기"));
+	assert(chatGPTNotice(true).includes("LearnHarness가 실행되는 기기"));
+	assert(chatGPTNotice(true).endsWith("같은 기기의 브라우저에서 ChatGPT 로그인을 완료해 주세요."));
 	for (const label of ["GitHub Copilot", "Grok"]) {
-		assert(subscriptionNotice(label).includes("stored locally")); assert(subscriptionDisconnectCopy(label).includes("from this device"));
-		assert(subscriptionNotice(label, true).includes("on the machine running LearnHarness"));
-		assert(subscriptionDisconnectCopy(label, true).includes("from the machine running LearnHarness"));
+		assert(subscriptionNotice(label).includes("이 기기의 소유자만 접근할 수 있는")); assert(subscriptionDisconnectCopy(label).includes("이 기기에서 삭제돼요"));
+		assert(subscriptionNotice(label, true).includes("LearnHarness가 실행되는 기기"));
+		assert(subscriptionDisconnectCopy(label, true).includes("LearnHarness가 실행되는 기기에서 삭제돼요"));
 	}
 });
 

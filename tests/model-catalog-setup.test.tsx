@@ -95,9 +95,9 @@ test("cached setup is immediately usable; fresh metadata/untouched slots update 
 	fresh.models[1] = { ...b, supportedLevels: ["off", "medium", "high"] };
 	await answer(1, fresh);
 	assert.equal(element("setup-trigger-strong").textContent, "claude-opus-5-5▾");
-	assert.equal(element("setup-thinking-strong").textContent?.trim(), "medium▾");
+	assert.equal(element("setup-thinking-strong").textContent?.trim(), "중간▾");
 	assert.equal(element("setup-trigger-cheap").textContent, "claude-opus-5-5▾");
-	await click("setup-thinking-strong"); assert.deepEqual(levels(), ["off", "medium✓", "high"]);
+	await click("setup-thinking-strong"); assert.deepEqual(levels(), ["끄기", "중간✓", "높음"]);
 	await click("setup-thinking-strong");
 	await act(async () => snapshot.refresh()); await answer(2, null);
 	assert.ok(element("setup-catalog-error")); assert.equal(element("setup-save").hasAttribute("disabled"), false);
@@ -169,7 +169,7 @@ for (const count of [0, 1, 2]) test(`connecting with ${count} saved slots only r
 		if (before.slots[slot]) continue;
 		await click(`setup-trigger-${slot}`); await click("model-option-claude-opus-5-5");
 	}
-	if (count > 0) assert.equal(element("setup-thinking-strong").textContent?.trim(), "xhigh▾");
+	if (count > 0) assert.equal(element("setup-thinking-strong").textContent?.trim(), "매우 높음▾");
 	await click("setup-save");
 	for (const slot of ["strong", "cheap", "vision"] as const) {
 		if (before.slots[slot]) assert.deepEqual(writes[0]?.[slot], before.slots[slot]);
@@ -186,10 +186,10 @@ test("a partial setup's model/thinking edits survive exclusive provider recovery
 	assert.ok(element("setup-stage-keys")); assert.equal(document.querySelector('[data-testid="setup-stage-pickers"]'), null);
 	await act(async () => notifySettingsSaved("keys")); await answer(3, before);
 	assert.equal(element("setup-trigger-strong").textContent, "claude-opus-5-5▾");
-	assert.equal(element("setup-thinking-strong").textContent?.trim(), "medium▾");
+	assert.equal(element("setup-thinking-strong").textContent?.trim(), "중간▾");
 	await render(<Reader />); await render(<><Reader />{setup()}</>);
 	assert.equal(element("setup-trigger-strong").textContent, "model:free▾");
-	assert.equal(element("setup-thinking-strong").textContent?.trim(), "low▾"); await answer(4, before);
+	assert.equal(element("setup-thinking-strong").textContent?.trim(), "낮음▾"); await answer(4, before);
 });
 
 test("Agent opens with cached thinking metadata; refresh and disconnect never clear saved levels", async () => {
@@ -197,11 +197,11 @@ test("Agent opens with cached thinking metadata; refresh and disconnect never cl
 	const models: ModelsSettings = { strong: { model: { provider: a.provider, id: a.id }, thinkingLevel: "low" } };
 	let changed: ModelsSettings | undefined;
 	await render(<><Reader /><AgentSection agent={undefined} models={models} graph={undefined} compaction={undefined} onSectionChange={() => true} onModelsChange={(next) => { changed = next; }} onCompactionChange={() => true} /></>);
-	await click("slot-thinking-strong"); assert.deepEqual(levels(), ["off", "low✓", "high"]);
+	await click("slot-thinking-strong"); assert.deepEqual(levels(), ["끄기", "낮음✓", "높음"]);
 	assert.equal(element("slot-model-strong").textContent, "model:free▾");
 	await answer(1, catalog());
 	await act(async () => notifySettingsSaved("keys")); await answer(2, catalog(false));
-	assert.equal(element("slot-thinking-strong").textContent, "low▾");
+	assert.equal(element("slot-thinking-strong").textContent, "낮음▾");
 	await click("thinking-option-xhigh"); assert.equal(changed?.strong?.thinkingLevel, "xhigh"); assert.equal(changed?.strong?.model?.id, a.id);
 });
 
@@ -312,15 +312,15 @@ test("cache retention is hidden by default, slot-specific, resettable, and prese
 		return <AgentSection agent={undefined} models={models} graph={undefined} compaction={undefined} onCompactionChange={() => true} onSectionChange={() => true} onModelsChange={(next) => { changes.push(next); setModels(next); }} />;
 	}
 	await render(<Settings />); await answer(1, catalog());
-	assert.equal(element("models-advanced").textContent, "Show advanced settings");
+	assert.equal(element("models-advanced").textContent, "고급 설정 보기");
 	assert.equal(element("models-advanced").getAttribute("aria-expanded"), "false");
 	assert.equal(document.querySelector('[data-testid="slot-cache-strong"]'), null);
 	assert.equal(changes.length, 0, "mounting untouched controls writes nothing");
 	await click("models-advanced");
-	assert.equal(element("models-advanced").textContent, "Hide advanced settings");
-	assert.equal(element("slot-cache-strong").textContent, "Cache: long▾");
-	assert.equal(element("slot-cache-cheap").textContent, "Cache: default▾");
-	assert.equal(element("slot-cache-vision").textContent, "Cache: not requested▾");
+	assert.equal(element("models-advanced").textContent, "고급 설정 숨기기");
+	assert.equal(element("slot-cache-strong").textContent, "캐시: 오래▾");
+	assert.equal(element("slot-cache-cheap").textContent, "캐시: 기본값▾");
+	assert.equal(element("slot-cache-vision").textContent, "캐시: 요청 안 함▾");
 	await click("slot-cache-strong");
 	const escape = new dom.window.Event("keydown", { bubbles: true, cancelable: true });
 	Object.assign(escape, { key: "Escape" });
@@ -329,8 +329,8 @@ test("cache retention is hidden by default, slot-specific, resettable, and prese
 	assert.equal(escape.defaultPrevented, true, "Escape is claimed before the outer dialog's document listener");
 	for (const value of ["short", "none", "long", "default"]) {
 		await click("slot-cache-strong");
-		assert.match(element("slot-cache-menu-strong").textContent ?? "", /Providers may still cache automatically/);
-		assert.match(element("slot-cache-menu-strong").textContent ?? "", /does not guarantee a cache hit/);
+		assert.match(element("slot-cache-menu-strong").textContent ?? "", /제공자가 자동으로 캐시할 수도 있어요/);
+		assert.match(element("slot-cache-menu-strong").textContent ?? "", /캐시 적중을 보장하지는 않아요/);
 		await click(`cache-retention-option-${value}`);
 		assert.equal(changes.at(-1)?.strong?.cacheRetention, value === "default" ? undefined : value);
 		assert.deepEqual(changes.at(-1)?.cheap, initial.cheap);
@@ -346,7 +346,7 @@ test("cache retention is hidden by default, slot-specific, resettable, and prese
 	await click("models-advanced");
 	assert.equal(document.querySelector('[data-testid="slot-cache-menu-strong"]'), null, "collapse also closes the portaled menu");
 	await click("models-advanced");
-	assert.equal(element("slot-cache-strong").textContent, "Cache: long▾", "hiding did not reset the preference");
+	assert.equal(element("slot-cache-strong").textContent, "캐시: 오래▾", "hiding did not reset the preference");
 	await render(<Settings key="new-open" />);
 	assert.equal(document.querySelector('[data-testid="slot-cache-strong"]'), null, "a new settings mount starts collapsed");
 });

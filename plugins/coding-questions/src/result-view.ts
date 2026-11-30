@@ -30,18 +30,18 @@ export function mountTestResult(container: HTMLElement, ui: Pick<PluginFrontendC
   signal.addEventListener("abort", dispose, { once: true });
   try {
     badge = ui.mountBadge(badgeRoot, {
-      text: result.status === "passed" ? "Tests passed" : result.status === "failed" ? "Tests failed" : "Could not run tests",
+      text: result.status === "passed" ? "테스트 통과" : result.status === "failed" ? "테스트 실패" : "테스트를 실행하지 못했어요",
       ...(result.status === "passed" ? { color: "var(--color-green-500, #22c55e)" } : result.status === "failed" ? { color: "var(--color-red-500, #ef4444)" } : {}),
     }, { signal });
     if (disposed) { badge.dispose(); return dispose; }
     if (result.stdout !== "" || result.stderr !== "" || result.message || result.stdoutTruncated || result.stderrTruncated) {
-      outputCleanup = mountDisclosure(root, "test-output", "Test output", signal, body => {
+      outputCleanup = mountDisclosure(root, "test-output", "테스트 출력", signal, body => {
         if (result.message) {
           const message = document.createElement("p");
           message.textContent = result.message;
           body.append(message);
         }
-        for (const [label, text, truncated] of [["Stdout", result.stdout, result.stdoutTruncated], ["Stderr", result.stderr, result.stderrTruncated]] as const) {
+        for (const [label, text, truncated] of [["표준 출력", result.stdout, result.stdoutTruncated], ["표준 오류", result.stderr, result.stderrTruncated]] as const) {
           if (text !== "") {
             const block = document.createElement("div");
             block.className = "lh-coding-question";
@@ -55,7 +55,7 @@ export function mountTestResult(container: HTMLElement, ui: Pick<PluginFrontendC
           }
           if (truncated) {
             const notice = document.createElement("p");
-            notice.textContent = `${label} truncated at 64 KiB.`;
+            notice.textContent = `${label} 64 KiB에서 잘렸어요.`;
             body.append(notice);
           }
         }

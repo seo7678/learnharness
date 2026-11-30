@@ -116,7 +116,7 @@ async function turnInFlight(model: SessionModel): Promise<boolean | null> {
 	}
 }
 
-const STREAM_DROPPED = "The connection dropped before the turn completed.";
+const STREAM_DROPPED = "응답을 마치기 전에 연결이 끊겼어요. 다시 시도해 주세요";
 
 /** Mark transport failures without confusing JSON/application bugs with drops. */
 class StreamReadError extends Error {
@@ -378,7 +378,7 @@ export class SessionModel {
 		const providerError =
 			latest !== undefined &&
 			!this.incompleteUsageIds.has(latest.id) && (!live || latest.id === this.liveFailureId)
-				? { message: latest.errorMessage ?? "An error occurred." }
+				? { message: latest.errorMessage ?? "문제가 생겼어요. 다시 시도해 주세요" }
 				: null;
 		return {
 			messages: projectView(messages, live),
@@ -457,13 +457,13 @@ export class SessionModel {
 		if (!response.ok) {
 			const detail = await response.text();
 			if (options.tolerateHttpFailure) return undefined;
-			throw new Error(detail || "Could not sync the saved session.");
+			throw new Error(detail || "저장된 대화를 동기화하지 못했어요. 다시 시도해 주세요");
 		}
 		let text: string;
 		try { text = await response.text(); }
 		catch (error) { if (options.recoveringDrop && !options.signal?.aborted) throw new StreamReadError(error); throw error; }
 		const record = JSON.parse(text) as SessionRecordSnapshot;
-		if (!Array.isArray(record.messages)) throw new Error("Could not sync the saved session.");
+		if (!Array.isArray(record.messages)) throw new Error("저장된 대화를 동기화하지 못했어요. 다시 시도해 주세요");
 		if (epoch !== this.canonicalEpoch || ticket < this.canonicalAcknowledged || options.signal?.aborted || options.isCurrent?.() === false) return undefined;
 		const mode = options.adoption ?? "replace";
 		// Returning undefined also prevents callers from certifying a deferred
@@ -486,7 +486,7 @@ export class SessionModel {
 		const ticket = ++this.canonicalIssued;
 		const epoch = this.canonicalEpoch;
 		const response = await this.fetch(`/api/chats/${encodeURIComponent(this.chatId)}?view=stats`, { signal });
-		if (!response.ok) throw new Error("Could not refresh session stats.");
+		if (!response.ok) throw new Error("대화 통계를 새로고침하지 못했어요. 다시 시도해 주세요");
 		const stats = await response.json() as SessionStatsSnapshot;
 		if (signal?.aborted || epoch !== this.canonicalEpoch || ticket < this.canonicalAcknowledged) return undefined;
 		return stats;
@@ -510,7 +510,7 @@ export class SessionModel {
 			try {
 				const record = await this.readRecord({ allowInFlight: true, isCurrent });
 				if (!isCurrent()) return false;
-				if (this.canonicalEpoch !== epoch) throw new Error("Canonical read was invalidated.");
+				if (this.canonicalEpoch !== epoch) throw new Error("저장된 데이터를 읽지 못했어요. 다시 시도해 주세요");
 				// A newer successfully adopted GET is authority too; a merely
 				// issued/pending read cannot suppress this terminal response.
 				if (!record && this.canonicalAcknowledged < requiredTicket) return false;
@@ -556,7 +556,7 @@ export class SessionModel {
 		this.setStatus("submitted");
 		try {
 			const response = await this.fetch(`/api/chats/${encodeURIComponent(this.chatId)}/dismiss`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ input: { type: "dismiss-plugin-question", occurrence, ...(questionId ? { questionId } : {}) } }) });
-			if (!response.ok) throw new Error("The dismissal failed.");
+			if (!response.ok) throw new Error("닫지 못했어요. 다시 시도해 주세요");
 			await response.text();
 			this.invalidateCanonicalReads();
 			await this.reconcile();
@@ -610,7 +610,7 @@ export class SessionModel {
 		if (event.type === "error") {
 			// Loop-level failure (agent.continue threw outside the stream) —
 			// raw text (owner ruling, Wave D): the banner shows exactly this.
-			this.setError(String(event.errorText ?? "An error occurred."));
+			this.setError(String(event.errorText ?? "문제가 생겼어요. 다시 시도해 주세요"));
 			return false;
 		}
 		const agent = event as unknown as AgentEvent;
@@ -694,7 +694,7 @@ export class SessionModel {
 				const result = agent.result as
 					| Pick<ToolResultMessage, "content" | "details">
 					| null;
-				const text = result?.content?.find((c) => c.type === "text")?.text ?? "The tool call failed.";
+				const text = result?.content?.find((c) => c.type === "text")?.text ?? "도구 실행에 실패했어요. 다시 시도해 주세요";
 				this.mutate(() => {
 					this.executions = new Map(this.executions).set(agent.toolCallId, {
 						isError: agent.isError,
@@ -726,7 +726,7 @@ export class SessionModel {
 	/** Consume one SSE body to its [DONE] terminal. The turn-settled
 	 *  terminal (stream-route only) fires the settle hook and ends. */
 	async consumeStream(res: Response, controller = this.consumeAbort, allowRecovery = true): Promise<void> {
-		if (!res.body) throw new Error("The turn stream body is empty.");
+		if (!res.body) throw new Error("응답이 비어 있어요. 다시 시도해 주세요");
 		const reader = res.body.getReader();
 		let sawEvent = false;
 		let sawDone = false;
@@ -850,7 +850,7 @@ export class SessionModel {
 			}
 			const res = await this.fetchView(`/api/chats/${encodeURIComponent(this.chatId)}/stream`, controller.signal, !allowRecovery);
 			if (this.consumeAbort !== controller) return;
-			if (!res.ok) throw new Error((await res.text()) || "Failed to attach to the running turn.");
+			if (!res.ok) throw new Error((await res.text()) || "진행 중인 응답에 연결하지 못했어요. 다시 시도해 주세요");
 			await this.consumeStream(res, controller, allowRecovery);
 		} catch (err) {
 			if (this.consumeAbort !== controller || controller.signal.aborted) return; // intentionally cancelled
@@ -915,7 +915,7 @@ export class SessionModel {
 				if (this.consumeAbort !== controller || !record) return refused();
 				// No verified record/liveness: retain the draft and never guess
 				// whether a lost acknowledgement meant the input was accepted.
-				if (!Array.isArray(record.messages) || typeof record.turnInFlight !== "boolean") throw new Error("An error occurred.");
+				if (!Array.isArray(record.messages) || typeof record.turnInFlight !== "boolean") throw new Error("문제가 생겼어요. 다시 시도해 주세요");
 				if (record.turnInFlight) {
 					settleDelivery();
 					await this.resumeStream(false);
@@ -985,14 +985,14 @@ export class SessionModel {
 			}
 			if (res.status === 409) {
 				settleDelivery();
-				throw new Error("A turn is already running — try again in a moment.");
+				throw new Error("이미 응답 중이에요. 잠시 후 다시 시도해 주세요");
 			}
 			if (!res.ok) {
 				settleDelivery();
 				// Keep model/key refusal envelopes verbatim: the page's refusal
 				// flow parses them. Retry's 400s are ordinary user-facing
 				// guidance, so show their error text without JSON syntax.
-				let message = (await res.text()) || `The send failed (${res.status}).`;
+				let message = (await res.text()) || `메시지를 보내지 못했어요 (${res.status}). 다시 시도해 주세요`;
 				if ((input.type === "retry" || input.type === "retry-question") && res.status === 400) {
 					try {
 						const refusal = JSON.parse(message) as { error?: unknown } | null;
@@ -1098,7 +1098,7 @@ export class SessionModel {
 			}
 			dropSteer();
 			settleDelivery();
-			this.setError((await res.text()) || `The steer failed (${res.status}).`);
+			this.setError((await res.text()) || `수업 방향을 조정하지 못했어요 (${res.status}). 다시 시도해 주세요`);
 		} catch (err) {
 			dropSteer(); settleDelivery();
 			this.setError((err as Error).message);
@@ -1134,7 +1134,7 @@ export class SessionModel {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ input: { type: "dismiss", toolCallId, answer } }),
 			});
-			if (!res.ok) throw new Error(`The dismissal failed (${res.status}).`);
+			if (!res.ok) throw new Error(`닫지 못했어요 (${res.status}). 다시 시도해 주세요`);
 			this.invalidateCanonicalReads();
 		} catch (err) {
 			this.setError((err as Error).message);
@@ -1157,7 +1157,7 @@ export class SessionModel {
 				headers: { "Content-Type": "application/json" },
 				body: JSON.stringify({ input: { type: "dismiss-problem", problemCallId } }),
 			});
-			if (!res.ok) throw new Error(`The dismissal failed (${res.status}).`);
+			if (!res.ok) throw new Error(`닫지 못했어요 (${res.status}). 다시 시도해 주세요`);
 			this.invalidateCanonicalReads();
 		} catch (err) {
 			this.setError((err as Error).message);

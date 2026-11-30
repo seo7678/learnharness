@@ -42,11 +42,11 @@ for (const setup of [false, true]) {
 test("model controls use approved effort labels, right-align Save limits, and group help below", async () => {
 	await mount();
 	const select = element("custom-pin-reasoning-fixture-model");
-	assert.equal(select.getAttribute("aria-label"), "fixture-model reasoning effort support");
-	assert.deepEqual(Array.from(select.children).map(option => option.textContent), ["Reasoning effort: Use reported", "Reasoning effort: Supported", "Reasoning effort: Not supported"]);
+	assert.equal(select.getAttribute("aria-label"), "fixture-model 추론 수준 지원");
+	assert.deepEqual(Array.from(select.children).map(option => option.textContent), ["추론 수준: 보고된 값 사용", "추론 수준: 지원", "추론 수준: 지원 안 함"]);
 	assert.deepEqual(Array.from(select.children).map(option => option.getAttribute("value")), ["", "on", "off"], "capability values unchanged");
 	const save = element("custom-pins-save"); assert.ok(save.classList.contains("ml-auto")); assert.equal(save.parentElement!.lastElementChild, save);
 	const help = element("custom-help"); assert.equal(element("custom-budget-help").parentElement, help); assert.equal(element("custom-reasoning-help").parentElement, help);
 	const children = Array.from(element("custom-endpoint-editor").children); assert.ok(children.indexOf(help) > children.indexOf(element("custom-pins")));
-	assert.match(help.textContent ?? "", /do not resize backend context/); assert.match(help.textContent ?? "", /Off may not disable/);
+	assert.match(help.textContent ?? "", /한도를 직접 지정해도 백엔드 컨텍스트 크기는 바뀌지 않아요/); assert.match(help.textContent ?? "", /추론 수준을 꺼도 .* 기본 사고가 꺼지지 않을 수 있어요/);
 });

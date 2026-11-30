@@ -42,8 +42,8 @@ export type ConversationEmptyStateProps = ComponentProps<"div"> & {
 
 export const ConversationEmptyState = ({
   className,
-  title = "No messages yet",
-  description = "Start a conversation to see messages here",
+  title = "아직 메시지가 없어요",
+  description = "대화를 시작하면 메시지가 여기에 표시돼요",
   icon,
   children,
   ...props

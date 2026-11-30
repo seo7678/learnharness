@@ -31,7 +31,7 @@ async function smiles(source: string, signal: AbortSignal): Promise<string> {
   signal.throwIfAborted();
   // One molecule, not a reaction, disconnected fragment list, or multiline prose.
   const molecule = source.trim();
-  if (/[\s.>]/.test(molecule)) throw new Error("Use one SMILES molecule per block, without prose or reaction notation.");
+  if (/[\s.>]/.test(molecule)) throw new Error("한 블록에는 SMILES 분자 하나만 넣어 주세요. 설명 문장이나 반응식은 넣을 수 없어요.");
   return new Promise((resolve, reject) => SmilesDrawer.parse(molecule, tree => {
     try {
       const drawer = new SmilesDrawer.SvgDrawer({ scale: 1 });
@@ -54,13 +54,13 @@ async function abc(source: string, signal: AbortSignal): Promise<string> {
   const { default: renderAbc } = await import("abcjs/src/api/abc_tunebook_svg.js");
   signal.throwIfAborted();
   for (const header of ["X", "M", "L", "K"]) if (!new RegExp(`^${header}:[\\t ]*\\S`, "m").test(source)) {
-    throw new Error("ABC requires X:, M:, L: and K: headers.");
+    throw new Error("ABC에는 X:, M:, L:, K: 헤더가 필요해요.");
   }
-  if ((source.match(/^X:/gm) ?? []).length !== 1) throw new Error("Use one ABC tune per block.");
+  if ((source.match(/^X:/gm) ?? []).length !== 1) throw new Error("한 블록에는 ABC 곡 하나만 넣어 주세요.");
   const target = document.createElement("div");
   const tunes = renderAbc(target, source, { staffwidth: 700, add_classes: false, selectTypes: false, dragging: false });
   const svg = target.querySelector("svg");
-  if (tunes.length !== 1 || !svg || !svg.querySelector("path")) throw new Error("ABC did not produce a score.");
+  if (tunes.length !== 1 || !svg || !svg.querySelector("path")) throw new Error("ABC 악보를 만들지 못했어요.");
   return new XMLSerializer().serializeToString(svg);
 }
 
@@ -102,7 +102,7 @@ export class RenderService {
         else if (language === "tikz") {
           this.tex ??= new TexRunner(new URL("./assets/tex-worker.js", import.meta.url), new URL("./assets/tex/", import.meta.url));
           output = await this.tex.render(block.source, controller.signal);
-        } else throw new Error("Unsupported code-block language.");
+        } else throw new Error("지원하지 않는 코드 블록 언어예요.");
       }
       if (this.disposed || controller.signal.aborted) { dispose(); return dispose; }
       checkSvgSize(output);

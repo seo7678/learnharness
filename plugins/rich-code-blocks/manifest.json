@@ -4,7 +4,7 @@
   "name": "Rich code blocks",
   "version": "0.1.0",
   "minAppVersion": "0.4.1",
-  "description": "Static chemical structures, musical notation and technical diagrams from SMILES, ABC and TikZ code blocks.",
+  "description": "SMILES, ABC, TikZ 코드 블록을 화학 구조, 악보, 기술 도식으로 표시해요.",
   "main": "main.js",
   "backend": "backend.cjs",
   "styles": "styles.css"

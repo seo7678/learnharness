@@ -8,13 +8,13 @@ const hiddenInFolder = (file: File): boolean => file.webkitRelativePath.split("/
 /** From the last dot of the file name, lower-cased. A dot that starts the name (".DS_Store") or ends it ("notes.") is not an extension. */
 const extensionLabel = (name: string): string => {
 	const dot = name.lastIndexOf(".");
-	return dot > 0 && dot < name.length - 1 ? name.slice(dot).toLowerCase() : "no extension";
+	return dot > 0 && dot < name.length - 1 ? name.slice(dot).toLowerCase() : "확장자 없음";
 };
 /** One line per reason for a whole pick, so a big folder cannot flood the error list. */
 const unsupportedSummary = (extensions: readonly string[]): string =>
-	`Skipped ${extensions.length} ${extensions.length === 1 ? "file that isn't" : "files that aren't"} text, Markdown, or PDF (${[...new Set(extensions)].join(", ")}).`;
+	`텍스트, Markdown, PDF가 아닌 파일 ${extensions.length}개를 건너뛰었어요 (${[...new Set(extensions)].join(", ")})`;
 const unsafeSummary = (count: number): string =>
-	`Skipped ${count} ${count === 1 ? "file with a name" : "files with names"} the import can't use (e.g. a ':' in the name).`;
+	`가져올 수 없는 이름의 파일 ${count}개를 건너뛰었어요 (예: 이름에 ":")`;
 export interface ImportQueueSnapshot {
 	importing: boolean;
 	errors: string[];
@@ -47,7 +47,7 @@ export function createNotesImportQueue(post: (files: readonly File[]) => Promise
 			void (async () => {
 				try {
 					const [r] = await send(file);
-					if (!r) throw new Error("Invalid import response. Check the graph before retrying.");
+					if (!r) throw new Error("가져오기 응답이 올바르지 않아요. 그래프를 확인하고 다시 시도해 주세요");
 					if (!r.ok) {
 						const details = [r.provider, r.missing?.join(", "), r.slots?.join(", ")].filter(Boolean);
 						failures.set(index, `${r.filePath}: ${r.error}${r.code ? `\n${[r.code, ...details].join(" — ")}` : ""}`);
@@ -77,7 +77,7 @@ export function createNotesImportQueue(post: (files: readonly File[]) => Promise
 				if (file.webkitRelativePath && hiddenInFolder(file)) continue;
 				if (!validNotesPath(path, file.name)) unsafe.push(index);
 				else if (!IMPORT_EXTENSIONS.test(file.name)) unsupported.push({ index, extension: extensionLabel(file.name) });
-				else if (file.size > MAX_IMPORT_BYTES) failures.set(index, `${path}: Too big. Max 25 MB.`);
+				else if (file.size > MAX_IMPORT_BYTES) failures.set(index, `${path}: 파일이 너무 커요. 최대 25MB까지 가져올 수 있어요`);
 				else pending.push({ file, index });
 			}
 			if (unsafe.length > 0) failures.set(unsafe[0]!, unsafeSummary(unsafe.length));

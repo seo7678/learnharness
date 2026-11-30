@@ -42,15 +42,15 @@ describe("CitationCommentEditor", () => {
 	it("renders the labelled textarea and both buttons", () => {
 		const document = documentFor(<CitationCommentEditor initial={undefined} onDraftChange={() => {}} onSave={() => {}} onCancel={() => {}} />);
 		const area = document.querySelector("textarea")!;
-		assert.equal(area.getAttribute("aria-label"), "Comment on selected text");
-		assert.equal(area.getAttribute("placeholder"), "Add an optional comment...");
-		assert.deepEqual([...document.querySelectorAll("button")].map((b) => b.textContent), ["Cancel", "Save"]);
+		assert.equal(area.getAttribute("aria-label"), "선택한 텍스트에 댓글");
+		assert.equal(area.getAttribute("placeholder"), "댓글을 남겨 보세요 (선택)");
+		assert.deepEqual([...document.querySelectorAll("button")].map((b) => b.textContent), ["취소", "저장"]);
 	});
 	it("blocks saving an over-length comment and says why", () => {
 		const document = documentFor(<CitationCommentEditor initial={"x".repeat(8_001)} onDraftChange={() => {}} onSave={() => {}} onCancel={() => {}} />);
 		const save = [...document.querySelectorAll("button")].at(-1)!;
-		assert.equal(save.textContent, "Shorten comment");
+		assert.equal(save.textContent, "댓글 줄이기");
 		assert.ok(save.hasAttribute("disabled"));
-		assert.match(document.body.textContent!, /Comments can contain up to 8,000 characters\./);
+		assert.match(document.body.textContent!, /댓글은 8,000자까지 쓸 수 있어요/);
 	});
 });

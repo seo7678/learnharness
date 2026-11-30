@@ -116,7 +116,7 @@ describe("activity dock pure layer", () => {
 			error: "No OpenRouter key is set — add one in Settings → Keys",
 		});
 		const blob = toBlobs({ jobs: [refused], extractions: [] })[0]!;
-		assert.equal(blob.activity, "needs a provider key");
+		assert.equal(blob.activity, "제공자 키 필요");
 	});
 
 	it("a models-refused job reads as info — 'needs model setup', not 'failed' (BYOK, 2026-09-22)", () => {
@@ -126,7 +126,7 @@ describe("activity dock pure layer", () => {
 			error: "No model configured — set up your models first (missing: vision)",
 		});
 		const blob = toBlobs({ jobs: [refused], extractions: [] })[0]!;
-		assert.equal(blob.activity, "needs model setup");
+		assert.equal(blob.activity, "모델 설정 필요");
 		// A real failure keeps the runner's honest wording.
 		const crashed = job({ status: "error", activity: "failed", error: "FAILED: headless crashed" });
 		const real = toBlobs({ jobs: [crashed], extractions: [] })[0]!;
@@ -198,9 +198,9 @@ describe("activity dock pure layer", () => {
 	});
 
 	it("formatElapsed ticks compactly", () => {
-		assert.equal(formatElapsed(45_000), "45s");
-		assert.equal(formatElapsed(184_000), "3m 04s");
-		assert.equal(formatElapsed(4_320_000), "1h 12m");
+		assert.equal(formatElapsed(45_000), "45초");
+		assert.equal(formatElapsed(184_000), "3분 04초");
+		assert.equal(formatElapsed(4_320_000), "1시간 12분");
 	});
 
 	it("formatUsd keeps four decimals under $1, two above", () => {
@@ -219,7 +219,7 @@ describe("activity section render", () => {
 	it("renders the ALWAYS-PRESENT header when idle — empty means empty, nothing hides", () => {
 		const html = renderToStaticMarkup(<ActivitySection feed={{ jobs: [], extractions: [] }} />);
 		assert.match(html, /data-testid="activity-section"/);
-		assert.match(html, /Background agents/);
+		assert.match(html, /백그라운드 작업/);
 		assert.doesNotMatch(html, /activity-blob-(job|extraction)/, "no rows while idle");
 		assert.doesNotMatch(html, /activity-total-cost/, "the cost span is population, not decoration");
 	});
@@ -238,12 +238,12 @@ describe("activity section render", () => {
 		assert.match(html, /data-testid="activity-blob-extraction"/);
 		assert.match(html, /Chain-rule demo/);
 		assert.match(html, /building sandbox…/);
-		assert.match(html, /Extraction — merging/);
+		assert.match(html, /추출 — merging/);
 		// Unpriced job → "—", never $0.0000 (doctrine); both blobs show it.
 		assert.match(html, /activity-blob-cost[^>]*>—</);
 		assert.match(html, /data-testid="activity-abort"/, "END on the blob face, popover-independent");
-		assert.match(html, /\bEnd\b/, "the explicit END button");
-		assert.match(html, /Background agents/);
+		assert.match(html, /종료/, "the explicit END button");
+		assert.match(html, /백그라운드 작업/);
 		// Total cost: nothing priced → "—" in the header.
 		assert.match(html, /activity-total-cost[^>]*>—</);
 		// Truncation-reveals KEEP native title (tooltip wave mechanism rule):
@@ -343,14 +343,14 @@ describe("activity section render", () => {
 			const stop = dom.document.querySelector("[data-testid='activity-abort']")!;
 			assert.equal(face.contains(stop), false, "stop is a sibling control, never a nested button");
 			assert.equal(stop.getAttribute("type"), "button");
-			assert.match(stop.getAttribute("aria-label")!, /^End /);
+			assert.match(stop.getAttribute("aria-label")!, /종료$/);
 			await act(async () => { face.dispatchEvent(new dom.window.Event("click", { bubbles: true })); });
 			assert.equal(face.getAttribute("aria-expanded"), "true");
 			await act(async () => { stop.dispatchEvent(new dom.window.Event("click", { bubbles: true })); });
 			assert.deepEqual(calls, [request]);
 			assert.equal(face.getAttribute("aria-expanded"), "true", "stop must not collapse the disclosure");
 			assert.equal(stop.hasAttribute("disabled"), true, "pending cancellation disables duplicate clicks");
-			assert.match(dom.document.querySelector("[data-testid='activity-blob-detail']")!.textContent!, /Stopping…/);
+			assert.match(dom.document.querySelector("[data-testid='activity-blob-detail']")!.textContent!, /중단 중…/);
 			await act(async () => { finish(Response.json({ ok: true })); });
 			await act(async () => { root.render(<ActivitySection feed={{ jobs: [], extractions: [] }} />); });
 			assert.equal(dom.document.querySelector("[data-testid='activity-abort']"), null, "settled feed removes the control");

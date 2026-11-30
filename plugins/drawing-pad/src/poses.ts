@@ -42,6 +42,6 @@ export function acceptedPoseKeys(messages: History): string[] {
 export function parsePoseResponse(value: unknown, sessionId: string): string[] {
   const input = object(value);
   if (!input || input.sessionId !== sessionId || !Array.isArray(input.poses) || !input.poses.every(pose => typeof pose === "string"))
-    throw new Error("Could not confirm the current practice problem. Your drawing has been kept.");
+    throw new Error("지금 연습 문제를 확인하지 못했어요. 그린 내용은 그대로 보관했어요.");
   return input.poses as string[];
 }

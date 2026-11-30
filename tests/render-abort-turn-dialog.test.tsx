@@ -15,21 +15,21 @@ describe("AbortTurnBody", () => {
 			<AbortTurnBody mode="turn" onClose={() => {}} onConfirm={() => {}} />,
 		);
 		assert.ok(html.includes('data-testid="abort-turn-dialog"'));
-		assert.match(html, /Abort this turn\?/);
-		assert.match(html, /The partial answer stays in the transcript\./);
-		assert.match(html, /Cancel/);
-		assert.match(html, /Abort/);
+		assert.match(html, /이 응답을 중단할까요\?/);
+		assert.match(html, /지금까지의 답변은 대화에 남아요/);
+		assert.match(html, /닫기/);
+		assert.match(html, /중단/);
 	});
 
 	it("question mode: names the dismissal, the skip, Dismiss", () => {
 		const html = renderToStaticMarkup(
 			<AbortTurnBody mode="question" onClose={() => {}} onConfirm={() => {}} />,
 		);
-		assert.match(html, /Dismiss this question\?/);
-		assert.match(html, /Skipped — the teacher moves on without it\./);
-		assert.match(html, /Dismiss/);
+		assert.match(html, /이 문제를 닫을까요\?/);
+		assert.match(html, /문제를 건너뛰고 다음으로 넘어가요/);
+		assert.match(html, /닫기/);
 		// the abort copy must not leak into the dismissal mode
-		assert.ok(!html.includes("Abort this turn"));
+		assert.ok(!html.includes("이 응답을 중단할까요"));
 	});
 
 	it("the confirm action is the destructive pair, never the cancel", () => {

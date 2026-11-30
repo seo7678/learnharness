@@ -169,7 +169,7 @@ test("reports missing executables and synchronous invalid spawn arguments as err
     const result = await runTests({ ...f, tests });
     assert.equal(result.status, "error");
     assert.equal(result.exitCode, null);
-    assert.match(result.message!, /launch/i);
+    assert.match(result.message!, /실행하지 못했어요/);
     await assertEmptyWorkspace(f.dataDirectory, f.questionId);
   }
 });
@@ -313,7 +313,7 @@ test("fixed 30 second timeout settles with ordinary and escaped inherited-pipe d
       const result = await runTests({ ...f, tests: nodeTests(descendantSource, [marker]) });
       assert.ok(Date.now() - started >= 29_900);
       assert.equal(result.status, "error");
-      assert.match(result.message!, /30 second timeout/);
+      assert.match(result.message!, /30초 제한/);
       for (const pid of JSON.parse(result.stdout)) assertDead(pid);
       assert.equal(await readFile(marker, "utf8"), result.stdout);
       await assertEmptyWorkspace(f.dataDirectory, f.questionId);
@@ -329,7 +329,7 @@ test("fixed 30 second timeout settles with ordinary and escaped inherited-pipe d
         assert.ok(Date.now() - started >= 29_900);
         assert.equal(result.status, "error");
         assert.equal(result.exitCode, 0); // Driver exit observed before deadline.
-        assert.match(result.message!, /30 second timeout/);
+        assert.match(result.message!, /30초 제한/);
         assertDead(rootPid!);
         await assertEmptyWorkspace(f.dataDirectory, f.questionId);
         process.kill(escapedPid!, 0);

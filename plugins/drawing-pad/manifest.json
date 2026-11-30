@@ -4,7 +4,7 @@
   "name": "Drawing Pad",
   "version": "0.1.0",
   "minAppVersion": "0.4.1",
-  "description": "Draw over read-only question references and send your working with learner submissions.",
+  "description": "읽기 전용 문제 화면 위에 그림을 그리고 풀이와 함께 보낼 수 있어요.",
   "main": "main.js",
   "backend": "backend.cjs",
   "styles": "styles.css"

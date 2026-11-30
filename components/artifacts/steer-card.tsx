@@ -43,14 +43,14 @@ export function SubagentSteerCard({ message }: { message: LhViewMessage }) {
 		// learner aborts and do not invent an outcome for an unreadable task.
 		if (typeof aborted?.data?.failure === "string") return (
 			<div data-testid="job-delivery-failure" role="alert" className="space-y-1 rounded-xl border bg-card p-4 text-sm">
-				<p className="font-medium">Background job recovery/delivery failed</p>
+				<p className="font-medium">백그라운드 작업 복구 또는 전달 실패</p>
 				<p className="whitespace-pre-wrap break-words text-muted-foreground">{aborted.data.failure}</p>
 			</div>
 		);
 		if (aborted?.data) return <AbortedBadge kind={aborted.data.kind ?? "job"} />;
 		return (
 				<div className="rounded-xl border bg-card p-4 text-sm text-muted-foreground">
-				A sub-agent finished, but its result could not be displayed.
+				에이전트 작업은 끝났지만 결과를 표시하지 못했어요. 다시 시도해 주세요.
 			</div>
 		);
 	}
@@ -86,7 +86,7 @@ function AbortedBadge({ kind }: { kind: string }) {
 		<div data-testid="job-aborted-badge" className="flex items-center gap-2 text-xs text-muted-foreground">
 			<CircleX className="size-3.5" />
 			<span className="font-medium uppercase tracking-wide">{kind}</span>
-			<span>aborted by the learner</span>
+			<span>학습자가 중단함</span>
 		</div>
 	);
 }
@@ -102,10 +102,10 @@ function PdfCompleteBadge({ result }: { result: PdfResult }) {
 	return (
 		<WorkerResultDetails testId="pdf-complete-badge" heading={<>
 				<span className="font-medium uppercase tracking-wide">PDF</span>
-				<span>reading complete</span>
+				<span>읽기 완료</span>
 				{readPages.length > 0 && (
 					<span>
-						· read {readPages.length} page{readPages.length === 1 ? "" : "s"}
+						· 읽은 페이지 {readPages.length}쪽
 					</span>
 				)}
 			</>}>
@@ -122,9 +122,9 @@ function PdfCompleteBadge({ result }: { result: PdfResult }) {
 function ResearchCompleteBadge({ result }: { result: ResearchResult }) {
 	return (
 		<WorkerResultDetails testId="research-complete-badge" heading={<>
-				<span className="font-medium uppercase tracking-wide">Research</span>
-				<span>complete</span>
-				{result.sources.length > 0 && <span>· {result.sources.length} sources</span>}
+				<span className="font-medium uppercase tracking-wide">조사</span>
+				<span>완료</span>
+				{result.sources.length > 0 && <span>· {result.sources.length}개 출처</span>}
 			</>}>
 			<ResearchBriefCard output={result} />
 		</WorkerResultDetails>

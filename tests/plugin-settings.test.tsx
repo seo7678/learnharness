@@ -62,7 +62,7 @@ it("dedicated plugin settings pages cover schema/custom/empty/loading/error, dee
 		await act(async () => { root.render(shell(<SettingsDialogBody initialSection="plugin:schema" onClose={() => {}} />)); });
 		assert.ok(page()?.textContent?.includes("Feature enabled"), "deep link renders while core settings are pending");
 		const nav = document.querySelector('[data-testid="settings-nav"]')!;
-		assert.deepEqual([...nav.querySelectorAll("button")].map(button => button.textContent), ["제공자", "에이전트", "Appearance", "Graph", "Keyboard", "General", "Core plugins", "Community plugins", "Plugin schema", "Plugin custom", "Plugin backend", "Plugin loading", "Plugin broken"]);
+		assert.deepEqual([...nav.querySelectorAll("button")].map(button => button.textContent), ["제공자", "에이전트", "모양", "그래프", "단축키", "일반", "기본 플러그인", "커뮤니티 플러그인", "Plugin schema", "Plugin custom", "Plugin backend", "Plugin loading", "Plugin broken"]);
 		assert.equal(nav.querySelectorAll("svg").length, 8, "only built-in navigation entries receive icons");
 		for (const button of nav.querySelectorAll("button")) {
 			if (button.getAttribute("data-testid")?.startsWith("settings-nav-plugin:")) {
@@ -74,7 +74,7 @@ it("dedicated plugin settings pages cover schema/custom/empty/loading/error, dee
 		await click('[data-testid="settings-nav-core-plugins"]');
 		const corePage = page()!.textContent!;
 		assert.ok(corePage.includes("Plugin schema"));
-		for (const absent of ["Plugin custom", "trusted local code", "Refresh plugins", "/fixtures/plugins", "1.0.0", "reserved Core plugin ID"]) assert.ok(!corePage.includes(absent), absent);
+		for (const absent of ["Plugin custom", "로컬 코드로 실행", "플러그인 새로고침", "/fixtures/plugins", "1.0.0", "reserved Core plugin ID"]) assert.ok(!corePage.includes(absent), absent);
 		await click('[data-testid="settings-nav-plugins"]');
 		assert.ok(page()!.textContent!.includes("Plugin custom")); assert.ok(!page()!.querySelector('[data-testid="plugin-schema"]'));
 		assert.ok(page()!.textContent!.includes("reserved Core plugin ID")); assert.ok(page()!.textContent!.includes("1.0.0"));
@@ -92,9 +92,9 @@ it("dedicated plugin settings pages cover schema/custom/empty/loading/error, dee
 		assert.equal(customMounts, 1); assert.ok(page()?.textContent?.includes("Custom preferences"));
 		await click('[data-testid="settings-nav-plugin:backend"]');
 		assert.equal(customCleanups, 1, "switching settings page tears down custom mount");
-		assert.ok(page()?.textContent?.includes("No settings available."));
+		assert.ok(page()?.textContent?.includes("설정할 항목이 없어요"));
 		await click('[data-testid="settings-nav-plugin:loading"]');
-		assert.ok(page()?.textContent?.includes("Loading plugin settings…"));
+		assert.ok(page()?.textContent?.includes("플러그인 설정을 불러오는 중…"));
 		await click('[data-testid="settings-nav-plugin:broken"]');
 		assert.ok(page()?.querySelector('[role="alert"]')?.textContent?.includes("Fixture activation failed"));
 		await click('[data-testid="settings-nav-plugin:custom"]');

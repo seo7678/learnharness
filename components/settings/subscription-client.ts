@@ -11,12 +11,12 @@ const headers = { "Content-Type": "application/json", "x-learnharness-subscripti
 
 async function status() {
 	const response = await fetch(PATH, { headers, cache: "no-store" });
-	if (!response.ok) throw new Error("Subscription status is unavailable.");
+	if (!response.ok) throw new Error("구독 상태를 확인할 수 없어요");
 	return response.json() as Promise<{ chatgpt: ChatGPTStatus; native: NativeSubscriptionStatus[] }>;
 }
 async function control<T>(providerId: string, op: string, fields: Record<string, unknown> = {}): Promise<Reply<T>> {
 	const response = await fetch(PATH, { method: "POST", headers, body: JSON.stringify({ providerId, op, ...fields }) });
-	if (!response.ok) throw new Error("The subscription connection could not be changed.");
+	if (!response.ok) throw new Error("구독 연결을 변경하지 못했어요");
 	return response.json() as Promise<Reply<T>>;
 }
 function onChange(hub: Hub, listener: () => void): () => void {
@@ -30,7 +30,7 @@ function onChange(hub: Hub, listener: () => void): () => void {
 async function withBrowser<T>(action: () => Promise<Reply<T>>): Promise<T> {
 	const external = window.lh?.subscriptionTransport === "web" ? window.lh.openSubscriptionBrowser : undefined;
 	const tab = external ? null : window.open("about:blank", "_blank");
-	if (!external && !tab) throw new Error("Allow a sign-in tab to open, then try again.");
+	if (!external && !tab) throw new Error("로그인 탭을 열도록 허용한 뒤 다시 시도해 주세요");
 	if (tab) tab.opener = null;
 	try {
 		const reply = await action();
@@ -38,7 +38,7 @@ async function withBrowser<T>(action: () => Promise<Reply<T>>): Promise<T> {
 			if (!/^\/api\/subscriptions\/browser\?id=[0-9a-f-]{36}$/.test(reply.browserAction)) throw new Error("Invalid sign-in action.");
 			if (external) await external(reply.browserAction);
 			else if (tab && !tab.closed) tab.location.href = reply.browserAction;
-			else throw new Error("The sign-in tab was closed. Cancel and try again.");
+			else throw new Error("로그인 탭이 닫혔어요. 취소한 뒤 다시 시도해 주세요");
 		} else tab?.close();
 		return reply.value;
 	} catch (error) { tab?.close(); throw error; }

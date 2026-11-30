@@ -25,10 +25,10 @@ export function createCiteAction({ chatId, composer, openEditor }: {
 }): SelectionAction {
 	return {
 		id: "cite",
-		label: "Cite",
-		ariaLabel: "Cite selection in your input",
+		label: "인용",
+		ariaLabel: "선택한 내용을 입력창에 인용",
 		icon: Quote,
-		disabledLabel: (capture) => (capture.selector.text.length > CITATION_MAX_TEXT_LENGTH ? "Shorten selection" : null),
+		disabledLabel: (capture) => (capture.selector.text.length > CITATION_MAX_TEXT_LENGTH ? "선택 영역 줄이기" : null),
 		visible: () => composer() !== null,
 		onSelect: (capture) => {
 			const root = composer();

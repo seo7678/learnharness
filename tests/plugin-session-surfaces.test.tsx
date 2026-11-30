@@ -179,7 +179,7 @@ it("targetless calls fail synchronously without a current page and abort takes p
 	assert.equal(findCurrentSurfaceBoundary(document), undefined);
 	const props = { title: "No page", content: document.createElement("div"), background: "invalid" } as unknown as PluginSurfaceProps;
 	const live = new AbortController(), aborted = new AbortController(); aborted.abort();
-	assert.throws(() => f.ui.openSurface(props, { signal: live.signal }), /^Error: Surface target is no longer active$/);
+	assert.throws(() => f.ui.openSurface(props, { signal: live.signal }), /^Error: 화면 대상이 더 이상 활성 상태가 아니에요$/);
 	const inert = f.ui.openSurface(props, { signal: aborted.signal }); inert.update({ background: "still invalid" } as unknown as Partial<PluginSurfaceProps>); inert.dispose();
 	assert.equal(f.store.getSnapshot().length, 0);
 	await act(async () => f.lifetime.abort());
@@ -253,9 +253,9 @@ it("targetless caller abort disposes content once without onClose and Activity h
 	assert.equal(document.querySelector("[data-native-body]"), native);
 	assert.equal(findCurrentSurfaceBoundary(document), undefined); assert.equal(findSurfaceBoundary(old), undefined);
 	assert.equal(f.store.getSnapshot().length, 0);
-	assert.throws(() => f.ui.openSurface({ title: "Hidden page", content: document.createElement("div") }, { signal: new AbortController().signal }), /Surface target is no longer active/);
+	assert.throws(() => f.ui.openSurface({ title: "Hidden page", content: document.createElement("div") }, { signal: new AbortController().signal }), /화면 대상이 더 이상 활성 상태가 아니에요/);
 	await f.render({ retainedHidden: false }); assert.notEqual(f.target(), old);
-	assert.throws(() => f.ui.openSurface(old, { title: "Explicit old page", content: document.createElement("div") }, { signal: new AbortController().signal }), /Surface target is no longer active/);
+	assert.throws(() => f.ui.openSurface(old, { title: "Explicit old page", content: document.createElement("div") }, { signal: new AbortController().signal }), /화면 대상이 더 이상 활성 상태가 아니에요/);
 	await f.openCurrent("Direct re-entry"); assert.ok(surface("Direct re-entry"));
 }));
 
@@ -306,7 +306,7 @@ it("surfaces share the exact session body/local paint stratum, leaving chrome an
 	assert.doesNotMatch(frame(root).className, /\bp-4\b/);
 	const scroller = root.querySelector("input")!.parentElement!.parentElement!;
 	assert.match(scroller.className, /overflow-y-auto/);
-	const close = root.querySelector('button[aria-label="Close"]')!;
+	const close = root.querySelector('button[aria-label="닫기"]')!;
 	assert.equal(close.parentElement, frame(root), "floating X is outside the content scroller");
 	assert.match(close.className, /absolute right-2 top-2/);
 	assert.equal(root.querySelector("[data-plugin-ui-widget]"), null);
@@ -410,15 +410,15 @@ it("unknown/expired targets throw synchronously, aborted owners/callers return i
 	const old = f.target();
 	const props = { title: "Stale", content: document.createElement("div") };
 	const live = new AbortController(), aborted = new AbortController(); aborted.abort();
-	assert.throws(() => f.ui.openSurface({} as PluginSurfaceTarget, props, { signal: live.signal }), /Surface target is no longer active/);
+	assert.throws(() => f.ui.openSurface({} as PluginSurfaceTarget, props, { signal: live.signal }), /화면 대상이 더 이상 활성 상태가 아니에요/);
 	await f.open("Leaving");
 	await f.render({ active: false });
 	assert.equal(f.store.getSnapshot().length, 0);
-	assert.throws(() => f.ui.openSurface(old, props, { signal: live.signal }), /Surface target is no longer active/);
+	assert.throws(() => f.ui.openSurface(old, props, { signal: live.signal }), /화면 대상이 더 이상 활성 상태가 아니에요/);
 	const inert = f.ui.openSurface(old, props, { signal: aborted.signal }); inert.update({ title: "Ignored" }); inert.dispose();
 	await f.render({ active: true });
 	assert.notEqual(f.target(), old);
-	assert.throws(() => f.ui.openSurface(old, props, { signal: live.signal }), /Surface target is no longer active/);
+	assert.throws(() => f.ui.openSurface(old, props, { signal: live.signal }), /화면 대상이 더 이상 활성 상태가 아니에요/);
 	await f.open("New instance");
 	await f.render({ viewKey: "session-b" });
 	assert.equal(f.store.getSnapshot().length, 0);
@@ -435,10 +435,10 @@ it("React Activity hide-retains native DOM but expires surfaces and never revive
 	await f.render({ retainedHidden: true });
 	assert.equal(f.store.getSnapshot().length, 0); assert.equal(cleaned, 1);
 	assert.equal(document.querySelector("[data-native-body]"), native, "native view DOM is retained");
-	assert.throws(() => f.ui.openSurface(old, { title: "Old", content: document.createElement("div") }, { signal: new AbortController().signal }), /Surface target is no longer active/);
+	assert.throws(() => f.ui.openSurface(old, { title: "Old", content: document.createElement("div") }, { signal: new AbortController().signal }), /화면 대상이 더 이상 활성 상태가 아니에요/);
 	await f.render({ retainedHidden: false });
 	assert.notEqual(f.target(), old);
-	assert.throws(() => f.ui.openSurface(old, { title: "Still old", content: document.createElement("div") }, { signal: new AbortController().signal }), /Surface target is no longer active/);
+	assert.throws(() => f.ui.openSurface(old, { title: "Still old", content: document.createElement("div") }, { signal: new AbortController().signal }), /화면 대상이 더 이상 활성 상태가 아니에요/);
 	await f.open("Reentered"); assert.ok(surface("Reentered"));
 }));
 

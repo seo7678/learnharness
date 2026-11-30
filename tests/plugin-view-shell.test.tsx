@@ -13,10 +13,10 @@ describe("plugin view host shell", () => {
 		const html = renderToStaticMarkup(<PluginViewScreen pluginId="fixture" viewId="overview" />);
 		assert.ok(html.includes("lh-wco-gutter"));
 		assert.ok(html.includes("lh-drag"));
-		assert.ok(html.includes('aria-label="Open sidebar"'));
+		assert.ok(html.includes('aria-label="사이드바 열기"'));
 		assert.ok(html.includes("font-title text-3xl tracking-tight"));
-		assert.ok(html.includes('aria-label="Plugin settings"'));
-		assert.ok(html.includes("Loading plugin…"));
+		assert.ok(html.includes('aria-label="플러그인 설정"'));
+		assert.ok(html.includes("플러그인을 불러오는 중…"));
 		assert.ok(!html.includes("text-2xl"));
 	});
 
@@ -50,7 +50,7 @@ describe("plugin view host shell", () => {
 			assert.ok(f.document.querySelector('[data-plugin-action="fixture/own-top"]'));
 			assert.equal(f.document.querySelector('[data-plugin-action="fixture/other-top"]'), null);
 			assert.equal(settingsMounts, 0);
-			await f.click(f.document.querySelector<HTMLButtonElement>('[aria-label="Plugin settings"]')!);
+			await f.click(f.document.querySelector<HTMLButtonElement>('[aria-label="플러그인 설정"]')!);
 			assert.equal(settingsMounts, 1);
 			assert.ok(f.document.body.textContent?.includes("Fixture settings content"));
 			assert.equal(f.document.querySelector('[data-testid="settings-nav-plugin:fixture"]')?.getAttribute("aria-current"), "true");
@@ -60,9 +60,9 @@ describe("plugin view host shell", () => {
 	it("unavailable views retain the host shell and home escape", async () => {
 		const f = await mountPluginChrome({ activate() {} }, <PluginViewScreen pluginId="fixture" viewId="missing" />);
 		try {
-			assert.ok(f.document.body.textContent?.includes("This plugin view is not available."));
-			assert.equal(f.document.querySelector('a[href="/"]')?.textContent, "Back to home");
-			assert.ok(f.document.querySelector('header.lh-wco-gutter [aria-label="Plugin settings"]'));
+			assert.ok(f.document.body.textContent?.includes("플러그인 화면을 사용할 수 없어요."));
+			assert.equal(f.document.querySelector('a[href="/"]')?.textContent, "홈으로 돌아가기");
+			assert.ok(f.document.querySelector('header.lh-wco-gutter [aria-label="플러그인 설정"]'));
 		} finally { await f.close(); }
 	});
 });

@@ -35,7 +35,7 @@ function fetchCatalog(revalidate = false): void {
 export async function refreshRemoteModelCatalog() {
 	const generation = catalogGeneration;
 	const response = await fetch("/api/models", { method: "POST" });
-	if (!response.ok) throw new Error("Model catalog refresh failed");
+	if (!response.ok) throw new Error("모델 목록을 새로고침하지 못했어요");
 	const { outcome, catalog } = await response.json() as ModelCatalogRefreshResponse;
 	if (generation === catalogGeneration) {
 		catalogGeneration++;

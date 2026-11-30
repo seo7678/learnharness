@@ -296,7 +296,7 @@ describe("plan block render", () => {
 		// Snapshot statuses render as carried.
 		assert.match(html, /data-testid="plan-node-a" data-status="visited"/);
 		assert.match(html, /data-testid="plan-node-b" data-status="upcoming"/);
-		assert.ok(html.includes('aria-label="Open the full plan"'), "the trigger names itself (tooltip copy)");
+		assert.ok(html.includes('aria-label="전체 계획 열기"'), "the trigger names itself (tooltip copy)");
 	});
 
 });
@@ -397,6 +397,6 @@ describe("plan popup (live derivation)", () => {
 
 	it("renders the empty state when the session has no plan", () => {
 		const html = renderToStaticMarkup(<PlanPopup messages={[{ parts: [] }]} onClose={() => {}} />);
-		assert.match(html, /No plan in this session yet\./);
+		assert.match(html, /아직 이 대화에 계획이 없어요/);
 	});
 });

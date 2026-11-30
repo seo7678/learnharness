@@ -374,7 +374,7 @@ export function PlanDiagram({
 						: {}),
 			}}
 			role="img"
-			aria-label="Plan diagram"
+			aria-label="계획 다이어그램"
 		>
 			<defs>
 				<marker
@@ -519,11 +519,11 @@ export function PlanBlock({ data, onOpen }: { data: PlanBlockData; onOpen: () =>
 	const plan = usePlanLayout(data);
 	const { appearance } = useAppearance();
 	return (
-		<Hint label="Open the full plan" side="bottom">
+		<Hint label="전체 계획 열기" side="bottom">
 <button
 			type="button"
 			data-testid="plan-block-full"
-			aria-label="Open the full plan"
+			aria-label="전체 계획 열기"
 			onClick={onOpen}
 			className="block w-full text-left"
 		>
@@ -721,7 +721,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 			// Ranked inside the session's bounded view stack, below app modals.
 			style={{ zIndex: 100 + layer.order }}
 			role="region"
-			aria-label="The full plan"
+			aria-label="전체 계획"
 			onClick={(e) => {
 				if (e.target === e.currentTarget) onClose();
 			}}
@@ -729,11 +729,11 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 			<div className="mb-2 flex items-center gap-2">
 				<span className="text-sm font-medium">학습 계획</span>
 				<span className="text-xs text-muted-foreground">실시간 — 확인 문제 결과에 따라 상태가 바뀝니다</span>
-				<Hint label="Close" binding="escape" side="left">
+				<Hint label="닫기" binding="escape" side="left">
 <button
 					type="button"
 					onClick={onClose}
-					aria-label="Close"
+					aria-label="닫기"
 					data-testid="plan-popup-close"
 					className="ml-auto rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 				>
@@ -788,7 +788,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 								<Hint label="축소" side="bottom">
 <button
 									type="button"
-									aria-label="Zoom out"
+									aria-label="축소"
 									onClick={() => stepZoom(1 / 1.25)}
 									className="pointer-events-auto flex size-7 items-center justify-center rounded-md border border-border/70 bg-card/80 text-muted-foreground backdrop-blur transition-colors hover:bg-accent hover:text-foreground"
 								>
@@ -798,7 +798,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 								<Hint label="화면에 맞추기" side="bottom">
 <button
 									type="button"
-									aria-label="Fit plan to screen"
+									aria-label="계획을 화면에 맞추기"
 									onClick={fitView}
 									data-testid="plan-popup-fit"
 									className="pointer-events-auto flex size-7 items-center justify-center rounded-md border border-border/70 bg-card/80 text-muted-foreground backdrop-blur transition-colors hover:bg-accent hover:text-foreground"
@@ -809,7 +809,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 								<Hint label="확대" side="bottom">
 <button
 									type="button"
-									aria-label="Zoom in"
+									aria-label="확대"
 									onClick={() => stepZoom(1.25)}
 									className="pointer-events-auto flex size-7 items-center justify-center rounded-md border border-border/70 bg-card/80 text-muted-foreground backdrop-blur transition-colors hover:bg-accent hover:text-foreground"
 								>
@@ -821,7 +821,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 					</>
 				) : (
 					<div className="flex h-full items-center justify-center text-sm text-muted-foreground">
-						No plan in this session yet.
+						아직 이 대화에 계획이 없어요
 					</div>
 				)}
 			</div>

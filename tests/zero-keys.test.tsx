@@ -78,10 +78,10 @@ describe("SetupKeysBody — stage 1's self-contained first-key screen", () => {
 		);
 		assert.ok(html.indexOf('data-testid="setup-key-provider"') < html.indexOf('data-testid="chatgpt-login"'), "API keys remain primary, ChatGPT is secondary");
 		assert.doesNotMatch(html, /chatgpt-privacy-notice|OpenAI privacy|Manage usage/);
-		assert.ok(html.includes("Choose your AI provider and paste its API key. You’ll pick your models next."));
+		assert.ok(html.includes("AI 제공자를 고르고 API 키를 붙여넣어 주세요. 다음 단계에서 모델을 고르게 돼요"));
 		assert.doesNotMatch(html, /First, add|keys unlock|—/);
 		assert.ok(html.includes('data-testid="setup-key-provider"'));
-		assert.ok(html.includes("Pick a provider…"));
+		assert.ok(html.includes("제공자 선택…"));
 		assert.ok(!html.includes('data-testid="setup-key-input"'), "no paste field before a provider is picked");
 	});
 
@@ -91,7 +91,7 @@ describe("SetupKeysBody — stage 1's self-contained first-key screen", () => {
 		);
 		assert.ok(html.includes('data-testid="setup-key-input"'));
 		assert.ok(html.includes('data-testid="setup-key-save"'));
-		assert.ok(html.includes("Save key"));
+		assert.ok(html.includes("키 저장"));
 		assert.ok(html.includes("OpenRouter"), "the chosen provider's label rides the trigger");
 	});
 
@@ -113,7 +113,7 @@ describe("SetupKeysBody — stage 1's self-contained first-key screen", () => {
 
 describe("the dictation keyless seam (owner dictation trio)", () => {
 	it("the client-authored short line — not the route's dev-speak", () => {
-		assert.equal(DICTATION_KEYLESS, "Dictation needs a Deepgram key");
+		assert.equal(DICTATION_KEYLESS, "받아쓰기에 Deepgram API 키가 필요해요");
 	});
 
 	it("the Deepgram row id matches the keys store (KeysSection openRow)", () => {

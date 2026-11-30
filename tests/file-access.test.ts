@@ -313,18 +313,18 @@ describe("settings parsing and UI", () => {
 	it("SSR makes OFF, empty ON, editable folders and fail-closed errors explicit", () => {
 		const render = (agent?: Parameters<typeof AgentSection>[0]["agent"], fileAccessError?: string) => renderToStaticMarkup(React.createElement(AgentSection, { agent, fileAccessError, models: undefined, graph: undefined, compaction: undefined, onSectionChange: () => true, onModelsChange: () => {}, onCompactionChange: () => true }));
 		const off = render();
-		assert.match(off, /Broad local source access/);
-		assert.match(off, /aria-checked="false"[^>]*aria-label="Restrict to listed folders"/);
+		assert.match(off, /로컬 자료에 폭넓게 접근/);
+		assert.match(off, /aria-checked="false"[^>]*aria-label="목록의 폴더로 제한"/);
 		const empty = render({ fileAccess: { restricted: true, folders: [] } });
-		assert.match(empty, /Restricted: no folders allowed/);
-		assert.match(empty, /aria-checked="true"[^>]*aria-label="Restrict to listed folders"/);
+		assert.match(empty, /접근할 폴더가 없어요. 접근을 허용하려면 폴더를 추가해 주세요/);
+		assert.match(empty, /aria-checked="true"[^>]*aria-label="목록의 폴더로 제한"/);
 		const populated = render({ fileAccess: { restricted: true, folders: [a] } });
-		assert.match(populated, />Only listed folders and subfolders\.<\/span>/);
+		assert.match(populated, /목록에 있는 폴더와 하위 폴더만 접근해요/);
 		assert.doesNotMatch(populated, /Protected locations remain blocked/);
-		assert.match(populated, /aria-checked="true"[^>]*aria-label="Restrict to listed folders"/);
+		assert.match(populated, /aria-checked="true"[^>]*aria-label="목록의 폴더로 제한"/);
 		assert.match(render({ fileAccess: { restricted: false, folders: [a] } }), /file-access-remove/);
 		const failed = render(undefined, "File-access configuration error: blocked");
 		assert.match(failed, /file-access-config-error/);
-		assert.match(failed, /aria-checked="true"[^>]*aria-label="Restrict to listed folders"/);
+		assert.match(failed, /aria-checked="true"[^>]*aria-label="목록의 폴더로 제한"/);
 	});
 });

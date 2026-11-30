@@ -224,7 +224,7 @@ export class PluginFrontendManager {
 	private async json(url: string, init?: RequestInit): Promise<unknown> {
 		const response = await this.host.fetch(url, init);
 		const body = await response.json();
-		if (!response.ok) throw new Error((body as { error?: string }).error ?? `Request failed (${response.status})`);
+		if (!response.ok) throw new Error((body as { error?: string }).error ?? `요청을 처리하지 못했어요 (${response.status})`);
 		return body;
 	}
 	async reload(clearError = true) {
@@ -432,23 +432,23 @@ export class PluginFrontendManager {
 			},
 			registerSettings,
 			call: async <T>(operation: string, input?: unknown) => {
-				if (!this.current(life)) throw new Error("Plugin is no longer active");
+				if (!this.current(life)) throw new Error("플러그인이 더 이상 실행 중이 아니에요");
 				const body = await this.json(`/api/plugins/${encodeURIComponent(info.id)}/call`, {
 					method: "POST", headers: { "content-type": "application/json" },
 					body: JSON.stringify({ operation, ...(input === undefined ? {} : { input }) }), signal: life.controller.signal,
 				}) as { result: T };
-				if (!this.current(life)) throw new Error("Plugin is no longer active");
+				if (!this.current(life)) throw new Error("플러그인이 더 이상 실행 중이 아니에요");
 				return body.result;
 			},
 			documents: {
 				toMarkdown: async (file, options) => {
 					const signal = options?.signal ? AbortSignal.any([life.controller.signal, options.signal]) : life.controller.signal;
 					const requireCurrent = () => {
-						if (!this.current(life)) throw new Error("Plugin is no longer active");
+						if (!this.current(life)) throw new Error("플러그인이 더 이상 실행 중이 아니에요");
 						signal.throwIfAborted();
 					};
 					requireCurrent();
-					if (!(file instanceof File)) throw new TypeError("Document conversion requires a File");
+					if (!(file instanceof File)) throw new TypeError("문서 변환에는 파일이 필요해요");
 					const form = new FormData(); form.append("file", file);
 					try {
 						const result = await this.json(`/api/plugins/${encodeURIComponent(info.id)}/documents/markdown`, {
@@ -472,11 +472,11 @@ export class PluginFrontendManager {
 		};
 		try {
 			if (manifest.styles && this.host.style) {
-				this.addCleanup(life, this.host.style(pluginAssetUrl(info, manifest.styles), () => this.report(life, new Error("Plugin stylesheet could not be loaded"))));
+				this.addCleanup(life, this.host.style(pluginAssetUrl(info, manifest.styles), () => this.report(life, new Error("플러그인 스타일시트를 불러오지 못했어요"))));
 			}
 			const frontend = await this.host.importModule(pluginAssetUrl(info, manifest.main!));
 			if (!this.current(life)) return;
-			if (typeof frontend.activate !== "function") throw new Error("Plugin frontend must export activate(context)");
+			if (typeof frontend.activate !== "function") throw new Error("플러그인 프런트엔드가 activate(context)를 내보내야 해요");
 			const cleanup = await frontend.activate(context);
 			if (typeof cleanup === "function") this.addCleanup(life, cleanup);
 			if (!this.current(life)) return;

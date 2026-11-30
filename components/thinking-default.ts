@@ -21,13 +21,13 @@ import type { ThinkingLevel } from "@earendil-works/pi-agent-core";
  *  raw, so the composer pill and setup dialog must match, never Title
  *  Case. */
 export const THINKING_LABEL: Record<string, string> = {
-	off: "off",
-	minimal: "minimal",
-	low: "low",
-	medium: "medium",
-	high: "high",
-	xhigh: "xhigh",
-	max: "max",
+	off: "끄기",
+	minimal: "최소",
+	low: "낮음",
+	medium: "중간",
+	high: "높음",
+	xhigh: "매우 높음",
+	max: "최대",
 };
 
 /** The level a fresh pick of `supported` populates with. Empty support

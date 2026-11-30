@@ -5,7 +5,7 @@ export interface Bounds extends Offset { width: number; height: number }
 /** Bound only the export raster, never world geometry or the display camera. */
 export function exportRaster(bounds: Bounds, pixelRatio: number, imageScale: number): { width: number; height: number } {
   if (![bounds.x, bounds.y, bounds.width, bounds.height, pixelRatio, imageScale].every(Number.isFinite) ||
-    bounds.width <= 0 || bounds.height <= 0 || pixelRatio <= 0 || imageScale <= 0 || imageScale > 100) throw new Error("The drawing bounds cannot be exported. Your drawing has been kept.");
+    bounds.width <= 0 || bounds.height <= 0 || pixelRatio <= 0 || imageScale <= 0 || imageScale > 100) throw new Error("그림 영역을 내보낼 수 없어요. 그린 내용은 그대로 보관했어요.");
   const scale = Math.min(pixelRatio * imageScale / 100, 2000 / bounds.width, 2000 / bounds.height);
   return { width: Math.max(1, Math.min(2000, Math.round(bounds.width * scale))),
     height: Math.max(1, Math.min(2000, Math.round(bounds.height * scale))) };

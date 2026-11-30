@@ -7,10 +7,10 @@ import { Toggle } from "./controls";
 
 export function claudeCodeStatusLabel(status: ClaudeCodeStatus | null): string {
 	switch (status?.state) {
-		case "not-found": return "Not found";
-		case "meets-minimum": return `Version ${status.version} · meets minimum`;
-		case "update-required": return `Version ${status.version} · update required`;
-		default: return "Version could not be checked";
+		case "not-found": return "찾을 수 없음";
+		case "meets-minimum": return `버전 ${status.version} · 최소 버전 충족`;
+		case "update-required": return `버전 ${status.version} · 업데이트 필요`;
+		default: return "버전을 확인하지 못했어요";
 	}
 }
 
@@ -40,7 +40,7 @@ export function ClaudeCodeInstallationStatus() {
 				setError(null);
 			}
 		} catch {
-			if (!controller.signal.aborted) setError("Could not load Claude Code settings.");
+			if (!controller.signal.aborted) setError("Claude Code 설정을 불러오지 못했어요");
 		}
 	}, []);
 	useEffect(() => {
@@ -66,7 +66,7 @@ export function ClaudeCodeInstallationStatus() {
 				notifySettingsSaved("claudeCode");
 			}
 		} catch {
-			if (!controller.signal.aborted) setError("Could not save Claude Code settings.");
+			if (!controller.signal.aborted) setError("Claude Code 설정을 저장하지 못했어요");
 		} finally {
 			if (!controller.signal.aborted) setSaving(false);
 		}
@@ -106,12 +106,12 @@ export function ClaudeCodeInstallationStatus() {
 		{error && <p role="alert" className="text-xs text-error">{error}</p>}
 		{enabled && <>
 			<div className="flex flex-wrap items-center gap-3">
-				<span role="status" className="text-xs text-muted-foreground">{busy ? "Checking…" : claudeCodeStatusLabel(status)}</span>
-				<Button type="button" size="xs" variant="outline" className="cursor-pointer disabled:cursor-not-allowed" disabled={busy} onClick={() => void refresh()} data-testid="claude-code-check-again">Check again</Button>
+				<span role="status" className="text-xs text-muted-foreground">{busy ? "확인하는 중…" : claudeCodeStatusLabel(status)}</span>
+				<Button type="button" size="xs" variant="outline" className="cursor-pointer disabled:cursor-not-allowed" disabled={busy} onClick={() => void refresh()} data-testid="claude-code-check-again">다시 확인</Button>
 			</div>
-			<p className="text-xs leading-relaxed text-muted-foreground"><strong className="font-medium">Install and authenticate Claude Code in your terminal, then select a Claude Code model here.</strong> LearnHarness starts it when needed—no background process required.</p>
-			<p className="text-xs leading-relaxed text-muted-foreground">Checks installation/version only—not authentication, model access, or quota. Claude Code controls billing. Requires v{CLAUDE_CODE_MINIMUM_VERSION}+. <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">Setup ↗</a></p>
-			<p className="text-xs leading-relaxed text-muted-foreground">Verify AI claims independently—they may be inaccurate, incomplete, misleading, or outdated.</p>
+			<p className="text-xs leading-relaxed text-muted-foreground"><strong className="font-medium">터미널에서 Claude Code를 설치하고 인증한 뒤 여기서 모델을 선택해 주세요.</strong> LearnHarness가 필요할 때 실행하므로 백그라운드 프로세스는 필요 없어요.</p>
+			<p className="text-xs leading-relaxed text-muted-foreground">설치와 버전만 확인하며 인증, 모델 접근, 사용량 한도는 확인하지 않아요. 요금은 Claude Code에서 관리해요. v{CLAUDE_CODE_MINIMUM_VERSION} 이상이 필요해요. <a href="https://code.claude.com/docs/en/setup" target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-foreground">설정 안내 ↗</a></p>
+			<p className="text-xs leading-relaxed text-muted-foreground">AI 답변은 부정확하거나 불완전하거나 오래됐을 수 있어요. 직접 확인해 주세요</p>
 		</>}
 	</div>;
 }

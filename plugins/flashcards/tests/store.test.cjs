@@ -44,9 +44,9 @@ test('converted sources use UUID-only private paths and never embed Markdown in 
   assert.equal(fs.statSync(path.join(dir, 'sources', `${id}.md`)).mode & 0o777, 0o600);
   assert.equal(fs.statSync(path.join(dir, 'sources')).mode & 0o777, 0o700);
   for (const unsafe of ['../outside', '/tmp/outside', 'notes.md', '', null]) {
-    assert.throws(() => store.writeSource(unsafe, markdown), /Invalid file source ID/);
-    assert.throws(() => store.readSource(unsafe), /Invalid file source ID/);
-    assert.throws(() => store.removeSource(unsafe), /Invalid file source ID/);
+    assert.throws(() => store.writeSource(unsafe, markdown), /파일 소스 ID/);
+    assert.throws(() => store.readSource(unsafe), /파일 소스 ID/);
+    assert.throws(() => store.removeSource(unsafe), /파일 소스 ID/);
   }
   assert.equal(openStore(dir).readSource(id), markdown);
   store.removeSource(id); store.removeSource(id);
@@ -89,7 +89,7 @@ test('malformed and unsupported stores fail closed without overwriting original 
   const dir = directory(t), file = path.join(dir, 'flashcards.json');
   for (const bytes of ['{"broken":', JSON.stringify({ version: 99, revision: 0, decks: [], reviews: [], batches: [], propositions: {}, settings: {} })]) {
     fs.writeFileSync(file, bytes);
-    assert.throws(() => openStore(dir), /Could not read Flashcards data|Unsupported or invalid/);
+    assert.throws(() => openStore(dir), /암기 카드 데이터를 읽지 못했어요|올바르지 않아 지원할 수 없어요/);
     assert.equal(fs.readFileSync(file, 'utf8'), bytes);
     assert.deepEqual(fs.readdirSync(dir), ['flashcards.json']);
   }

@@ -42,13 +42,13 @@ it("the folder Delete reuses the session dialog's surface with plural wording", 
 	const html = renderToStaticMarkup(<DeleteSessionBody chat={{ id: "f1", title: "Physics" }} copy={copy} traces={false} busy={false}
 		failure={null} onTraces={() => {}} onClose={() => {}} onRun={() => {}} />);
 	assert.match(html, /data-testid="delete-folder-dialog"/);
-	assert.match(html, /Delete folder\?/);
+	assert.match(html, /폴더를 삭제할까요\?/);
 	assert.match(html, />Physics</);
-	assert.match(html, /the 3 sessions and 1 subfolder inside/);
-	assert.match(html, /2 imported notes files inside move to the top level\./);
-	assert.match(html, /Also remove their graph traces/);
+	assert.match(html, /대화 3개, 하위 폴더 1개/);
+	assert.match(html, /가져온 노트 파일 2개는 최상위 폴더로 이동해요\./);
+	assert.match(html, /그래프 기록도 제거/);
 	assert.match(html, /data-testid="delete-traces-checkbox"/);
 	const one = folderDeleteCopy({ sessions: 1, subfolders: 0, notes: 1, parentName: "Top" });
-	assert.match(one.body, /the 1 session inside/);
-	assert.match(one.body, /1 imported notes file inside moves to “Top”\./);
+	assert.match(one.body, /대화 1개/);
+	assert.match(one.body, /가져온 노트 파일 1개는 “Top”로 이동해요\./);
 });

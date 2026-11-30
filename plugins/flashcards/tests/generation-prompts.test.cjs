@@ -106,8 +106,8 @@ test('graph validation ignores legacy deleted-question records but still rejects
   const input = { targets: ['p'], cards: [{ propositionId: 'p', active: [{ question: 'Active question', answer: 'Active answer' }], deleted: [{ question: 'Deleted question', answer: 'Deleted answer' }] }] };
   const result = question => ({ propositions: [{ propositionId: 'p', cards: [{ question, answer: 'Answer' }] }] });
   assert.doesNotThrow(() => backend.validateResult(result('Deleted question'), { input }));
-  assert.throws(() => backend.validateResult(result('Active question'), { input }), /Duplicate question/);
-  assert.throws(() => backend.validateResult({ propositions: [{ propositionId: 'p', cards: [{ question: 'New question', answer: 'Answer' }, { question: 'New question', answer: 'Answer' }] }] }, { input }), /Duplicate question/);
+  assert.throws(() => backend.validateResult(result('Active question'), { input }), /질문이 중복됐어요/);
+  assert.throws(() => backend.validateResult({ propositions: [{ propositionId: 'p', cards: [{ question: 'New question', answer: 'Answer' }, { question: 'New question', answer: 'Answer' }] }] }, { input }), /질문이 중복됐어요/);
 });
 
 test('graph and file full-request estimates still account for composed instructions, actual schema and source-specific user prompt', () => {

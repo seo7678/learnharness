@@ -45,7 +45,7 @@ export function createDictationLanguageStore(request: typeof fetch, saved: () =>
 				return language;
 			} catch {
 				if (version !== revision) return getLanguage();
-				const message = "Could not load dictation language. Try again.";
+				const message = "받아쓰기 언어를 불러오지 못했어요. 다시 시도해 주세요";
 				publish({ error: message });
 				throw new Error(message);
 			} finally {
@@ -75,7 +75,7 @@ export function createDictationLanguageStore(request: typeof fetch, saved: () =>
 				saved();
 				return true;
 			} catch {
-				publish({ error: "Could not save dictation language. Try again." });
+				publish({ error: "받아쓰기 언어를 저장하지 못했어요. 다시 시도해 주세요" });
 				return false;
 			} finally {
 				writing = null;

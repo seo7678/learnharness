@@ -46,6 +46,6 @@ export function findCurrentSurfaceBoundary(document: Document): SurfaceBoundary 
 
 export function requireSurfaceBoundary(target: PluginSurfaceTarget | undefined): SurfaceBoundary {
 	const boundary = findSurfaceBoundary(target);
-	if (!boundary?.stack?.isConnected) throw new Error("Surface target is no longer active");
+	if (!boundary?.stack?.isConnected) throw new Error("화면 대상이 더 이상 활성 상태가 아니에요");
 	return boundary;
 }

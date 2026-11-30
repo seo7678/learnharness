@@ -66,12 +66,23 @@ import { NativeSubscriptionUIProvider } from "./subscription-connections.tsx";
 const SECTIONS = [
 	{ id: "keys", label: "제공자", icon: KeyIcon },
 	{ id: "agent", label: "에이전트", icon: BotIcon },
-	{ id: "appearance", label: "Appearance", icon: PaletteIcon },
-	{ id: "graph", label: "Graph", icon: WaypointsIcon },
-	{ id: "keyboard", label: "Keyboard", icon: KeyboardIcon, hint: "Stored on this device" },
-	{ id: "general", label: "General", icon: SettingsIcon },
+	{ id: "appearance", label: "모양", icon: PaletteIcon },
+	{ id: "graph", label: "그래프", icon: WaypointsIcon },
+	{ id: "keyboard", label: "단축키", icon: KeyboardIcon, hint: "이 기기에 저장" },
+	{ id: "general", label: "일반", icon: SettingsIcon },
 ] as const;
 type SectionId = (typeof SECTIONS)[number]["id"] | "plugins" | "core-plugins" | `plugin:${string}`;
+
+/** Error prefixes name the section in the reader's language, not the route key. */
+const SECTION_LABELS: Record<string, string> = {
+	general: "일반",
+	keys: "제공자",
+	agent: "에이전트",
+	models: "모델",
+	appearance: "모양",
+	graph: "그래프",
+	compaction: "컨텍스트",
+};
 
 /** `open(section?, row?)` — the optional ROW deep-links into the Keys
  *  section with that row unfolded (zero-keys wave: the dictation error's
@@ -167,7 +178,7 @@ function SettingsDialog({
 	return <SettingsDialogBody onClose={onClose} initialSection={initialSection}
 		initialRow={initialRow} navigationRequest={navigationRequest}
 		renderFrame={frame => <HostDialog open layerId={layerId} ownerId={null}
-			onClose={onClose} frame={frame} aria-label="Settings"
+			onClose={onClose} frame={frame} aria-label="설정"
 			backdropProps={{
 				className: "fixed inset-0 z-50 flex items-center justify-center bg-background/80",
 				"data-testid": "settings-backdrop",
@@ -258,8 +269,8 @@ export function SettingsDialogBody({
 	const selected = missingPlugin ? management : active;
 	const navSections: { id: SectionId; label: string; icon?: LucideIcon }[] = [
 		...SECTIONS,
-		{ id: "core-plugins", label: "Core plugins", icon: PlugIcon },
-		{ id: "plugins", label: "Community plugins", icon: PuzzleIcon },
+		{ id: "core-plugins", label: "기본 플러그인", icon: PlugIcon },
+		{ id: "plugins", label: "커뮤니티 플러그인", icon: PuzzleIcon },
 		...enabledPlugins.map(plugin => ({ id: `plugin:${plugin.info.id}` as const, label: plugin.info.manifest?.name ?? plugin.info.id })),
 	];
 
@@ -326,7 +337,7 @@ export function SettingsDialogBody({
 					const detail = (await res.json().catch(() => ({}))) as {
 						error?: string;
 					};
-					if (ticket === writeOrder.current.issued) setError(`${section}: ${detail.error ?? res.status}`);
+					if (ticket === writeOrder.current.issued) setError(`${SECTION_LABELS[section] ?? section}: ${detail.error ?? res.status}`);
 					return false;
 				}
 				// Only the acknowledged record is canonical: never substitute the
@@ -335,7 +346,7 @@ export function SettingsDialogBody({
 				const stored = reply?.settings;
 				if (!stored || typeof stored !== "object" || Array.isArray(stored) || stored.version !== 1 ||
 					!stored[section] || typeof stored[section] !== "object" || Array.isArray(stored[section])) {
-					if (ticket === writeOrder.current.issued) setError(`${section}: Could not confirm saved settings. Your input has been kept.`);
+					if (ticket === writeOrder.current.issued) setError(`${SECTION_LABELS[section] ?? section}: 저장한 설정을 확인하지 못했어요. 입력한 내용은 유지돼요.`);
 					return false;
 				}
 				if (ticket >= writeOrder.current.acknowledged) {
@@ -350,7 +361,7 @@ export function SettingsDialogBody({
 				notifySettingsSaved(section);
 				return confirms?.(stored) ?? true;
 			} catch (error) {
-				if (ticket === writeOrder.current.issued) setError(`${section}: ${error instanceof Error ? error.message : String(error)}`);
+				if (ticket === writeOrder.current.issued) setError(`${SECTION_LABELS[section] ?? section}: ${error instanceof Error ? error.message : String(error)}`);
 				return false;
 			} finally {
 				authority.pendingWrites--;
@@ -387,23 +398,23 @@ export function SettingsDialogBody({
 			tabIndex={-1}
 			role="dialog"
 			aria-modal="true"
-			aria-label="Settings"
+			aria-label="설정"
 			data-testid="settings-dialog"
 			className="settings-dialog-pop flex h-[620px] max-h-[85vh] w-[920px] max-w-[90vw] flex-col overflow-hidden rounded-md border border-border bg-card shadow-xl"
 			onClick={(e) => e.stopPropagation()}
 		>
 			{/* Header — the app's quiet CMU title language. */}
 			<header className="flex h-15 shrink-0 items-center gap-3 border-b border-border px-5">
-				<h2 className="font-title text-2xl tracking-tight">Settings</h2>
+				<h2 className="font-title text-2xl tracking-tight">설정</h2>
 				<Hint
 						// Esc closes through the shared interaction owner.
-						label="Close"
+						label="닫기"
 						binding="escape"
 						side="left"
 					>
 						<button
 					type="button"
-					aria-label="Close settings"
+					aria-label="설정 닫기"
 					data-testid="settings-close"
 					className="ml-auto size-7 rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
 					onClick={onClose}
@@ -425,7 +436,7 @@ export function SettingsDialogBody({
 				{/* Left nav — mono labels and theme-inherited decorative icons,
 					    active = bg-accent. */}
 				<nav
-					aria-label="Settings sections"
+					aria-label="설정 메뉴"
 					data-testid="settings-nav"
 					className="flex min-h-0 w-48 shrink-0 flex-col gap-1 overflow-y-auto border-r border-border p-2"
 				>
@@ -473,20 +484,20 @@ export function SettingsDialogBody({
 					)}
 					{selected === "plugins" || selected === "core-plugins" ? <PluginsSection origin={selected === "core-plugins" ? "core" : "community"} onOpenSettings={pluginId => setActive(`plugin:${pluginId}`)} />
 						: activePlugin ? <PluginSettingsPage key={`${activePlugin.info.id}/${activePlugin.info.revision}`} plugin={activePlugin} />
-							: activePluginId !== null ? <p role="status" className="px-6 py-5 text-xs text-muted-foreground">Loading plugins…</p>
+							: activePluginId !== null ? <p role="status" className="px-6 py-5 text-xs text-muted-foreground">플러그인을 불러오는 중…</p>
 								: record === undefined ? (
 						<p className="px-6 py-5 text-xs text-muted-foreground/70">
-							Loading settings…
+							설정을 불러오는 중…
 						</p>
 					) : record === null ? (
 						<p className="px-6 py-5 text-xs text-muted-foreground/70">
-							Settings could not be loaded — refresh to retry.
+							설정을 불러오지 못했어요. 새로고침한 뒤 다시 시도해 주세요
 						</p>
 					) : (
 						<div>
 							{active === "general" && (
 								<SettingsSection
-									title="General"
+									title="일반"
 									testid="section-general"
 								>
 									<UpdateSettings
@@ -528,7 +539,7 @@ export function SettingsDialogBody({
 							)}
 							{active === "appearance" && (
 								<SettingsSection
-									title="Appearance"
+									title="모양"
 									testid="section-appearance"
 								>
 									<AppearanceSection
@@ -541,7 +552,7 @@ export function SettingsDialogBody({
 							)}
 							{active === "graph" && (
 								<SettingsSection
-									title="Graph"
+									title="그래프"
 									testid="section-graph"
 								>
 									<GraphSection
@@ -554,8 +565,8 @@ export function SettingsDialogBody({
 							)}
 							{active === "keyboard" && (
 								<SettingsSection
-									title="Keyboard"
-									hint="Stored on this device"
+									title="단축키"
+									hint="이 기기에 저장"
 									testid="section-keyboard"
 								>
 									<KeyboardSection />

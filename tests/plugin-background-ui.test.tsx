@@ -37,11 +37,11 @@ describe("persisted plugin worker result UI without an active plugin", () => {
 		const marker = buildSubagentSteer(job, { ...result, data: null, formatError: "formatter was removed" });
 		const message = projectView([marker])[0]!;
 		const html = renderToStaticMarkup(<SubagentSteerCard message={message} />);
-		assert.doesNotMatch(html, /Background result/); assert.match(html, /check_sources/); assert.match(html, /class="sr-only"> succeeded/);
+		assert.doesNotMatch(html, /Background result/); assert.match(html, /check_sources/); assert.match(html, /class="sr-only"> 완료/);
 		assert.match(html, /The persisted plugin background answer/); assert.match(html, /raw authoritative worker result/);
 		assert.match(html, /original accepted input/); assert.match(html, /&quot;data&quot;: null/);
 		assert.match(html, /role="alert"/); assert.match(html, /formatter was removed/);
-		assert.doesNotMatch(html, /Demo|PDF|Research|Figure/);
+		assert.doesNotMatch(html, /데모|PDF|조사|그림/);
 	});
 
 	it("renders failed/cancelled/interrupted outcomes honestly and keeps raw failures accessible", () => {
@@ -67,15 +67,15 @@ describe("persisted plugin worker result UI without an active plugin", () => {
 			assert.deepEqual(abort.data, marker.details);
 			const html = renderToStaticMarkup(<SubagentSteerCard message={message} />);
 			assert.match(html, /job-delivery-failure/); assert.match(html, /role="alert"/);
-			assert.match(html, /Background job recovery\/delivery failed/); assert.ok(html.includes(failure));
-			assert.doesNotMatch(html, /aborted by the learner|job-aborted-badge|plugin-worker-card|Background result/);
+			assert.match(html, /백그라운드 작업 복구 또는 전달 실패/); assert.ok(html.includes(failure));
+			assert.doesNotMatch(html, /학습자가 중단함|job-aborted-badge|plugin-worker-card|Background result/);
 			assert.equal(message.parts.some(part => part.type === "data-subagent-artifact" || part.type.startsWith("tool-")), false);
 		}
 	});
 
 	it("keeps the existing learner-abort marker presentation for plugin jobs", () => {
 		const html = renderToStaticMarkup(<SubagentSteerCard message={projectView([buildAbortSteer(job)])[0]!} />);
-		assert.match(html, /job-aborted-badge/); assert.match(html, /plugin/); assert.match(html, /aborted by the learner/);
+		assert.match(html, /job-aborted-badge/); assert.match(html, /plugin/); assert.match(html, /학습자가 중단함/);
 	});
 });
 
@@ -87,15 +87,15 @@ describe("default plugin worker transcript presentation", () => {
 
 	it("uses native dispatch from ACK details before the job feed arrives", () => {
 		const html = renderToStaticMarkup(<ToolPartRenderer part={ack} />);
-		assert.match(html, /dispatch-card/); assert.match(html, /Plugin worker/); assert.match(html, /Dispatched/);
-		assert.doesNotMatch(html, /tool-call-card|Accepted; keep teaching|Task details/);
+		assert.match(html, /dispatch-card/); assert.match(html, /플러그인 작업/); assert.match(html, /작업을 시작하는 중…/);
+		assert.doesNotMatch(html, /tool-call-card|Accepted; keep teaching|작업 상세/);
 	});
 
 	it("matches plugin jobs by original toolCallId and reuses active/settled dispatch", () => {
 		for (const status of ["running", "done", "error"] as const) {
 			const html = renderToStaticMarkup(<JobsContext.Provider value={[{ ...job, status, activity: "Checking sources" }]}><ToolPartRenderer part={{ ...ack, result: undefined }} /></JobsContext.Provider>);
 			assert.match(html, /Source checker/); assert.doesNotMatch(html, /tool-call-card/);
-			assert.match(html, status === "running" ? /Checking sources/ : status === "done" ? /finished/ : /failed/);
+			assert.match(html, status === "running" ? /Checking sources/ : status === "done" ? /완료/ : /실패/);
 		}
 		const unrelated = renderToStaticMarkup(<JobsContext.Provider value={[{ ...job, toolCallId: "another-call" }]}><ToolPartRenderer part={{ ...ack, result: undefined }} /></JobsContext.Provider>);
 		assert.match(unrelated, /tool-call-card/); assert.doesNotMatch(unrelated, /dispatch-card/);
@@ -118,7 +118,7 @@ describe("default plugin worker transcript presentation", () => {
 		assert.doesNotMatch(html, /<details[^>]*data-testid="plugin-worker-result"[^>]*\sopen[\s=>]/);
 		assert.match(html, /<strong[^>]*>verified<\/strong>/); assert.match(html, /lucide-chevron-right/);
 		assert.doesNotMatch(html, /view result|hide result/);
-		assert.match(html, /Task details/); assert.match(html, /raw authoritative worker result/);
+		assert.match(html, /작업 상세/); assert.match(html, /raw authoritative worker result/);
 		assert.doesNotMatch(html, /plugin-worker-result-card|dispatch-card/);
 	});
 
@@ -127,10 +127,10 @@ describe("default plugin worker transcript presentation", () => {
 		assert.match(collapsed, /<details/); assert.match(collapsed, /<strong[^>]*>Readable<\/strong>/);
 		const card = renderToStaticMarkup(<PluginWorkerResultSurface label="Checker" status="interrupted" text="replaced" presentation="card"><svg data-testid="rich-result" /></PluginWorkerResultSurface>);
 		assert.match(card, /plugin-worker-result-card/); assert.match(card, /rounded-xl border bg-card p-4/);
-		assert.match(card, /Checker/); assert.match(card, /interrupted/); assert.match(card, /rich-result/);
+		assert.match(card, /Checker/); assert.match(card, /중단됨/); assert.match(card, /rich-result/);
 		assert.doesNotMatch(card, /<details|replaced/);
 		const plain = renderToStaticMarkup(<PluginWorkerResultSurface label="Figure checker" status="succeeded" text="replaced" presentation="plain"><svg data-testid="unframed-result" /></PluginWorkerResultSurface>);
-		assert.match(plain, /plugin-worker-result-plain/); assert.match(plain, /Figure checker/); assert.match(plain, /succeeded/);
+		assert.match(plain, /plugin-worker-result-plain/); assert.match(plain, /Figure checker/); assert.match(plain, /완료/);
 		assert.match(plain, /unframed-result/); assert.doesNotMatch(plain, /<details|rounded-xl|bg-card|replaced/);
 	});
 });
@@ -140,21 +140,21 @@ describe("plugin background job labels", () => {
 		const feed = { jobs: [job], extractions: [] };
 		assert.equal(toBlobs(feed)[0]!.title, "Source checker");
 		const html = renderToStaticMarkup(<ActivitySection feed={feed} />);
-		assert.match(html, /Source checker/); assert.match(html, /Plugin worker/); assert.match(html, /lucide-bot/);
-		assert.match(html, /End Plugin worker in Source checker/);
-		assert.doesNotMatch(html, /Researcher|Demo builder|Figure maker|PDF reader/);
+		assert.match(html, /Source checker/); assert.match(html, /플러그인 작업/); assert.match(html, /lucide-bot/);
+		assert.match(html, /Source checker의 플러그인 작업 종료/);
+		assert.doesNotMatch(html, /조사 에이전트|데모 에이전트|그림 에이전트|PDF 읽기/);
 		assert.equal(toBlobs({ jobs: [{ ...job, plugin: { ...job.plugin!, label: undefined } }], extractions: [] })[0]!.title, "check_sources");
-		assert.equal(toBlobs({ jobs: [{ ...job, plugin: undefined }], extractions: [] })[0]!.title, "Plugin worker");
+		assert.equal(toBlobs({ jobs: [{ ...job, plugin: undefined }], extractions: [] })[0]!.title, "플러그인 작업");
 	});
 
 	it("extends the dispatch label map without assuming a built-in worker shape", () => {
 		const pending = renderToStaticMarkup(<DispatchCard kind="plugin" toolCallId="original-call" />);
-		assert.match(pending, /Plugin worker/); assert.match(pending, /Dispatched/);
+		assert.match(pending, /플러그인 작업/); assert.match(pending, /작업을 시작하는 중…/);
 		const active = renderToStaticMarkup(<JobsContext.Provider value={[job]}><DispatchCard kind="plugin" toolCallId="original-call" /></JobsContext.Provider>);
 		assert.match(active, /Source checker/);
 		for (const status of ["pending", "delivered"] as const) {
 			const done = renderToStaticMarkup(<JobsContext.Provider value={[{ ...job, status: "done", result, delivery: { kind: "result", status } }]}><DispatchCard kind="plugin" toolCallId="original-call" /></JobsContext.Provider>);
-			assert.match(done, /Source checker/); assert.match(done, /finished/);
+			assert.match(done, /Source checker/); assert.match(done, /완료/);
 			assert.doesNotMatch(done, /delivered|dispatch-card/);
 		}
 	});

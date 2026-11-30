@@ -16,7 +16,7 @@ export function activate(ctx: PluginBackendContext): () => void {
   }
   let disposed = false;
   const assertActive = () => {
-    if (disposed || ctx.signal.aborted) throw new Error("Drawing Pad is disabled.");
+    if (disposed || ctx.signal.aborted) throw new Error("그림판이 꺼져 있어요.");
   };
   const get = ctx.handle("get-settings", () => { assertActive(); return { ...settings }; });
   const poses = ctx.handle("get-session-poses", input => {
@@ -32,7 +32,7 @@ export function activate(ctx: PluginBackendContext): () => void {
     const next = { ...settings, ...change, revision: settings.revision + 1 };
     if (next.darkInkColor === settings.darkInkColor && next.lightInkColor === settings.lightInkColor &&
       next.imageScale === settings.imageScale) return { ...settings };
-    if (settings.revision === Number.MAX_SAFE_INTEGER) throw new Error("Settings revision limit reached.");
+    if (settings.revision === Number.MAX_SAFE_INTEGER) throw new Error("설정 저장 한도에 도달했어요.");
     fs.mkdirSync(ctx.dataDirectory, { recursive: true });
     const temporary = path.join(ctx.dataDirectory, `.settings-${randomUUID()}.tmp`);
     try {

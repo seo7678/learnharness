@@ -4,7 +4,7 @@
  * the chat page loads. Storage is required for automatic delivery, not an
  * optional best-effort side effect of navigating away from the source draft.
  */
-export const OPENING_PROMPT_FAILURE = "Couldn’t open the session. Your message is still here. Try sending again.";
+export const OPENING_PROMPT_FAILURE = "대화를 열지 못했어요. 메시지는 그대로 남아 있어요. 다시 보내 주세요";
 
 export interface OpeningPrompt {
 	text: string;

@@ -7,7 +7,7 @@ export const DEFAULT_SETTINGS: Readonly<Settings> = Object.freeze({ revision: 0,
 
 export function imageScaleError(value: unknown): string | undefined {
   return typeof value === "number" && Number.isFinite(value) && value > 0 && value <= 100
-    ? undefined : "Enter a percentage greater than 0 and at most 100.";
+    ? undefined : "0보다 크고 100 이하인 비율을 입력해 주세요.";
 }
 export function parseImageScale(value: unknown): number {
   const error = imageScaleError(value);
@@ -22,7 +22,7 @@ export function parseImageScaleChange(value: unknown): number {
 
 export function colorError(value: unknown): string | undefined {
   return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
-    ? undefined : "Use a six-digit hex color, for example #facc15.";
+    ? undefined : "6자리 16진수 색상을 입력해 주세요. 예: #facc15";
 }
 export function parseColor(value: unknown): string {
   const error = colorError(value);

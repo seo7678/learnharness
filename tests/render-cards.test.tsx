@@ -130,9 +130,9 @@ describe("DispatchCard — the BYOK refusal tone (owner, 2026-09-22)", () => {
 			inJobs([job({ error: "No model configured — set up your models first (missing: cheap)" })]),
 		);
 		assert.ok(html.includes('data-testid="dispatch-refused"'));
-		assert.ok(html.includes("needs model setup"));
+		assert.ok(html.includes("모델 설정이 필요해요"));
 		assert.ok(html.includes('data-testid="dispatch-setup-link"'));
-		assert.ok(html.includes("Set up models"));
+		assert.ok(html.includes("모델 설정"));
 		assert.ok(!html.includes("failed"));
 		assert.ok(!html.includes("text-error"));
 	});
@@ -142,8 +142,8 @@ describe("DispatchCard — the BYOK refusal tone (owner, 2026-09-22)", () => {
 			inJobs([job({ error: "No OpenRouter key is set — add one in Settings → Keys" })]),
 		);
 		assert.ok(html.includes('data-testid="dispatch-refused"'));
-		assert.ok(html.includes("needs a provider key"));
-		assert.ok(html.includes("Add a key"));
+		assert.ok(html.includes("제공자 키가 필요해요"));
+		assert.ok(html.includes("키 추가"));
 		assert.ok(html.includes('data-testid="dispatch-setup-link"'));
 		assert.ok(!html.includes("failed"));
 	});
@@ -151,14 +151,14 @@ describe("DispatchCard — the BYOK refusal tone (owner, 2026-09-22)", () => {
 	it("a real failure keeps the honest red failure", () => {
 		const html = renderToStaticMarkup(inJobs([job({ error: "FAILED: headless crashed" })]));
 		assert.ok(html.includes('data-testid="dispatch-settled"'));
-		assert.ok(html.includes("failed"));
+		assert.ok(html.includes("실패"));
 		assert.ok(html.includes("text-error"));
 		assert.ok(!html.includes("dispatch-refused"));
 	});
 
 	it("a finished worker reads finished, independently of delivery", () => {
 		const html = renderToStaticMarkup(inJobs([job({ status: "done", error: undefined })]));
-		assert.ok(html.includes("finished"));
+		assert.ok(html.includes("완료"));
 	});
 });
 
@@ -213,7 +213,7 @@ describe("render smoke tests", () => {
 				options: [{ label: "Physics" }, { label: "Philosophy" }],
 			} as never,
 		});
-		assert.match(html, /select all that apply/);
+		assert.match(html, /해당하는 항목 모두 선택/);
 		assert.ok(html.includes('role="group"'), "checkbox group");
 		assert.ok((html.match(/role="checkbox"/g) ?? []).length >= 3, "options AND the Other row are checkboxes");
 		assert.ok(html.includes('data-testid="other-option"'), "Other is still an option row in multi-select");
@@ -269,7 +269,7 @@ describe("render smoke tests", () => {
 	it("AnsweredCard grades quiz answers (✓/✗ + explanation)", () => {
 		const answer = buildAnswer(quizQD(), { values: ["Venus"] });
 		const html = renderToStaticMarkup(<AnsweredCard answer={answer} />);
-		assert.match(html, /incorrect/);
+		assert.match(html, /오답/);
 		// Tucked for ALL questions (owner, 2026-10-07): the explanation sits
 		// behind the Why toggle — never center stage.
 		assert.ok(html.includes("tucked-explanation"), "the Why toggle mounts");
@@ -361,7 +361,7 @@ describe("render smoke tests", () => {
 	it("AnsweredCard renders dismissal as skipped", () => {
 		const answer = { ...buildAnswer(quizQD(), { dontKnow: true }), dismissed: true };
 		const html = renderToStaticMarkup(<AnsweredCard answer={answer} />);
-		assert.match(html, /skipped/);
+		assert.match(html, /건너뜀/);
 	});
 });
 
@@ -442,7 +442,7 @@ describe("teach-check reveal (W5 phase separation)", () => {
 		assert.ok(html.includes('data-testid="teach-check-reveal"'), "invitation affordance present");
 		assert.match(html, /이해도 확인/);
 		assert.match(html, /Which planet is closest/, "question teaser invites, not minimizes");
-		assert.match(html, /Open/, "a clear reveal action");
+		assert.match(html, /열기/, "a clear reveal action");
 	});
 
 	it("renders math in the collapsed teach-check teaser", () => {
@@ -526,7 +526,7 @@ describe("probe-done card", () => {
 		const echoless = renderToStaticMarkup(
 			<ProbeDoneCard part={{ state: "output-available", output: { ok: true } } as never} />,
 		);
-		assert.match(echoless, /Writing the assessment…/);
+		assert.match(echoless, /평가를 작성하는 중…/);
 		assert.ok(!echoless.includes("modal logic basics"), "no assessment echo in the result");
 	});
 
@@ -563,8 +563,8 @@ describe("probe-done card", () => {
 				} as never}
 			/>,
 		);
-		assert.match(html, /malformed/);
-		assert.match(html, /retried/);
+		assert.match(html, /형식이 잘못되어/);
+		assert.match(html, /다시 시도/);
 		assert.ok(!html.includes("strands:"), "the rejected input never renders");
 	});
 
@@ -572,7 +572,7 @@ describe("probe-done card", () => {
 		const html = renderToStaticMarkup(
 			<ProbeDoneCard part={{ state: "input-streaming", input: { assessment: { summary: "…" } } } as never} />,
 		);
-		assert.match(html, /Writing the assessment/);
+		assert.match(html, /평가를 작성하는 중/);
 	});
 });
 
@@ -715,7 +715,7 @@ describe("predict vs check rendering", () => {
 		const answer = buildAnswer(qd, { values: ["Venus"] }); // wrong on purpose
 		const html = renderToStaticMarkup(<AnsweredCard answer={answer} />);
 		assert.ok(html.includes("예측"), "the eyebrow distinguishes the card");
-		assert.ok(/incorrect|wrong|&times;|✗/i.test(html), "the verdict still shows (owner: predictions are graded)");
+		assert.ok(/incorrect|wrong|오답|&times;|✗/i.test(html), "the verdict still shows (owner: predictions are graded)");
 		assert.ok(!html.includes("이유:"), "the explanation is not center stage");
 		assert.ok(html.includes("tucked-explanation"), "it sits behind the toggle");
 	});

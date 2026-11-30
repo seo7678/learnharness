@@ -53,9 +53,9 @@ export function CitationCommentEditor({ initial, onDraftChange, onSave, onCancel
 				ref={areaRef}
 				value={draft}
 				rows={2}
-				aria-label="Comment on selected text"
-				aria-description="Enter to save the citation comment; Command/Ctrl+Enter to save and send; Shift+Enter for a new line."
-				placeholder="Add an optional comment..."
+				aria-label="선택한 텍스트에 댓글"
+				aria-description="Enter로 인용 댓글을 저장해요. Command/Ctrl+Enter로 저장하고 보내요. Shift+Enter는 줄바꿈이에요."
+				placeholder="댓글을 남겨 보세요 (선택)"
 				className="field-sizing-content max-h-40 min-h-16 w-full resize-none rounded-md border bg-background px-2 py-1.5 text-sm outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
 				onChange={(event) => { setDraft(event.target.value); onDraftChange(event.target.value); }}
 				onKeyDown={(event) => {
@@ -69,12 +69,12 @@ export function CitationCommentEditor({ initial, onDraftChange, onSave, onCancel
 				}}
 			/>
 			{tooLong ? (
-				<p role="status" className="text-xs text-destructive">Comments can contain up to 8,000 characters.</p>
+				<p role="status" className="text-xs text-destructive">댓글은 8,000자까지 쓸 수 있어요</p>
 			) : null}
 			<div className="flex justify-end gap-2">
-				<Button type="button" size="xs" variant="outline" onPointerDown={(event) => event.preventDefault()} onClick={onCancel}>Cancel</Button>
+				<Button type="button" size="xs" variant="outline" onPointerDown={(event) => event.preventDefault()} onClick={onCancel}>취소</Button>
 				<Button type="button" size="xs" disabled={tooLong} onPointerDown={(event) => event.preventDefault()} onClick={() => onSave(draft, false)}>
-					{tooLong ? "Shorten comment" : "Save"}
+					{tooLong ? "댓글 줄이기" : "저장"}
 				</Button>
 			</div>
 		</div>

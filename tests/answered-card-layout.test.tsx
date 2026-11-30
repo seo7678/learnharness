@@ -140,7 +140,7 @@ test("the question card stand-in mirrors the pending card: options, I don't know
 		label: "Question", kind: "ask", multiSelect: true,
 		question: live("<p>Q</p>"), context: live("<p>ctx</p>"), options: [live("<p>A</p>")],
 	});
-	assert.equal(ask.question.textContent, "Question · select all that applyQctx");
+	assert.equal(ask.question.textContent, "Question · 해당하는 항목 모두 선택Qctx");
 	assert.equal(ask.options.firstElementChild!.children.length, 2, "option + the empty Other field");
 	assert.equal(ask.confidence, null);
 });

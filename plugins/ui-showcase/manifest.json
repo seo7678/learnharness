@@ -4,7 +4,7 @@
   "name": "UI Showcase",
   "version": "0.1.0",
   "minAppVersion": "0.4.1",
-  "description": "An ephemeral gallery of public host UI controls, local callbacks, and native session surfaces. Requires the current feature/plugin-architecture UI APIs.",
+  "description": "앱의 UI 컨트롤과 콜백, 대화 화면을 살펴보는 임시 갤러리예요. 현재 플러그인 UI API가 필요해요.",
   "main": "main.js",
   "styles": "styles.css"
 }

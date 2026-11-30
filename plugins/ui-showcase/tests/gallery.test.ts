@@ -22,8 +22,8 @@ test("single gallery, twelve families cover fifteen public APIs without backend/
     for (const method of ["mountModelPicker", "mountThinkingPicker", "mountKnowledgePicker", "mountComposer", "mountDictation", "mountStandardComposer", "mountButton", "mountBadge", "mountSettingsRows", "mountMarkdown", "mountTree", "mountWorkerResult"]) assert.ok(f.records.some(entry => entry.method === method), method);
     assert.deepEqual(f.calls, []);
     assert.equal(f.records.filter(entry => entry.method === "openSurface").length, 0, "Gallery surfaces open only after an explicit click");
-    assert.equal(f.find("open-surface").props.label, "Open surface");
-    assert.deepEqual(f.state("surfaces"), { target: "current page", opens: 0, closed: 0, lastCallback: "none" });
+    assert.equal(f.find("open-surface").props.label, "화면 열기");
+    assert.deepEqual(f.state("surfaces"), { target: "현재 페이지", opens: 0, closed: 0, lastCallback: "없음" });
     f.dispose(); f.dispose();
     assert.equal(f.root.childElementCount, 0);
     assert.ok(f.records.every(entry => entry.disposed === 1));
@@ -146,10 +146,10 @@ test("buttons family also demonstrates neutral and colored generic badges using 
   const f = mounted();
   try {
     for (const [id, props] of [
-      ["neutral", { text: "Neutral" }],
-      ["green", { text: "Tests passed", color: "#22c55e" }],
-      ["red", { text: "Tests failed", color: "#ef4444" }],
-      ["amber", { text: "With hints", color: "#f59e0b" }],
+      ["neutral", { text: "중립" }],
+      ["green", { text: "테스트 통과", color: "#22c55e" }],
+      ["red", { text: "테스트 실패", color: "#ef4444" }],
+      ["amber", { text: "힌트 있음", color: "#f59e0b" }],
     ] as const) {
       const badge = f.find(`badge-${id}`, "mountBadge");
       assert.deepEqual(badge.props, props);
@@ -178,7 +178,7 @@ test("settings provide five typed rows, validators and local controlled acknowle
     }
     await text.onChange("Valid local text"); assert.equal(f.state("settings").text, "Valid local text");
     assert.equal(rows().find(row => row.key === "text")!.value, "Valid local text");
-    await f.find("reset-settings").props.onClick(); assert.equal(f.state("settings").text, "Example");
+    await f.find("reset-settings").props.onClick(); assert.equal(f.state("settings").text, "예시");
     assert.deepEqual(f.calls, []);
   } finally { f.restore(); }
 });
@@ -187,7 +187,7 @@ test("Markdown uses builtin content and worker examples cover exact four-by-thre
   const f = mounted();
   try {
     const text = f.find("markdown").props.text;
-    for (const token of ["**host-rendered**", "```ts", "| Example | Value |", "$a^2", "```mermaid"]) assert.ok(text.includes(token), token);
+    for (const token of ["**렌더링한**", "```ts", "| 예시 | 값 |", "$a^2", "```mermaid"]) assert.ok(text.includes(token), token);
     assert.doesNotMatch(text, /https?:\/\//);
     const workers = f.records.filter(entry => entry.method === "mountWorkerResult");
     assert.equal(workers.length, 12);
@@ -231,7 +231,7 @@ test("gallery opens direct page surfaces with shared nested content and local cl
     const parent = f.records.findLast(entry => entry.method === "openSurface")!;
     assert.equal(Object.hasOwn(parent, "target"), false, "Direct opening must not supply or manufacture a target");
     assert.ok(parent.container.querySelector('[data-showcase="surface"]'));
-    assert.deepEqual(f.state("surfaces"), { target: "current page", opens: 1, closed: 0, lastCallback: "openSurface (current page body)" });
+    assert.deepEqual(f.state("surfaces"), { target: "현재 페이지", opens: 1, closed: 0, lastCallback: "openSurface (현재 페이지 본문)" });
     const retained = f.find("surface-parent-retained-field");
     await retained.props.rows[0].onChange("Kept under a child");
     await f.find("surface-nested").props.onClick();
@@ -249,11 +249,11 @@ test("gallery opens direct page surfaces with shared nested content and local cl
     const parentState = JSON.parse(parent.container.querySelector('[data-state="surfaces"]')!.textContent!);
     assert.equal(parentState.nestedOpened, 1); assert.equal(parentState.nestedClosed, 1);
     parent.props.onClose(); parent.handle.dispose();
-    assert.deepEqual(f.state("surfaces"), { target: "current page", opens: 1, closed: 1, lastCallback: "surface.onClose" });
+    assert.deepEqual(f.state("surfaces"), { target: "현재 페이지", opens: 1, closed: 1, lastCallback: "surface.onClose" });
     await open.props.onClick();
     assert.equal(f.state("surfaces").opens, 2);
     assert.equal(f.state("surfaces").closed, 1);
-    assert.equal(f.find("surface-parent-retained-field").props.rows[0].value, "Retained local text");
+    assert.equal(f.find("surface-parent-retained-field").props.rows[0].value, "유지되는 텍스트");
     assert.deepEqual(f.calls, []);
   } finally { f.restore(); }
 });
@@ -275,7 +275,7 @@ test("surface family Reset disposes its direct overlays and stale controls/callb
     parent.props.onClose(); child.props.onClose();
     assert.equal(f.records.length, count);
     assert.deepEqual(f.state("surfaces"), initial);
-    assert.deepEqual(initial, { target: "current page", opens: 0, closed: 0, lastCallback: "none" });
+    assert.deepEqual(initial, { target: "현재 페이지", opens: 0, closed: 0, lastCallback: "없음" });
     const fresh = f.find("open-surface");
     assert.notEqual(fresh, open);
     f.controller.abort();

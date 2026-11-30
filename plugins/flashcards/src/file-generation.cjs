@@ -18,29 +18,29 @@ const resultSchema = {
 };
 const fail = message => { throw new Error(message); };
 function nonblank(value, label) {
-  if (typeof value !== 'string' || !value.trim()) fail(`${label} must not be blank.`);
+  if (typeof value !== 'string' || !value.trim()) fail(`필수 항목이 비어 있어요: ${label}`);
 }
 function object(value, keys, label) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} must be an object.`);
-  if (Object.keys(value).some(key => !keys.includes(key))) fail(`${label} has unsupported fields.`);
-  if (keys.some(key => !Object.hasOwn(value, key))) fail(`${label} is missing required fields.`);
+  if (!value || typeof value !== 'object' || Array.isArray(value)) fail(`${label} 형식이 올바르지 않아요.`);
+  if (Object.keys(value).some(key => !keys.includes(key))) fail(`${label}에 지원하지 않는 항목이 있어요.`);
+  if (keys.some(key => !Object.hasOwn(value, key))) fail(`${label}에 필요한 항목이 빠졌어요.`);
 }
 function validateResult(result) {
-  object(result, ['facts'], 'Result');
-  if (!Array.isArray(result.facts)) fail('Return a facts array.');
+  object(result, ['facts'], '결과');
+  if (!Array.isArray(result.facts)) fail('사실 배열을 반환해야 해요.');
   const statements = new Set(), questions = new Set();
   for (const fact of result.facts) {
-    object(fact, ['name', 'statement', 'cards'], 'Fact');
-    nonblank(fact.name, 'Fact name'); nonblank(fact.statement, 'Fact statement');
+    object(fact, ['name', 'statement', 'cards'], '사실');
+    nonblank(fact.name, '사실 이름'); nonblank(fact.statement, '사실 설명');
     const statement = fact.statement.trim();
-    if (statements.has(statement)) fail('Duplicate fact statement; return each distinct fact only once.');
+    if (statements.has(statement)) fail('같은 사실 설명이 중복됐어요. 서로 다른 사실만 한 번씩 반환해 주세요.');
     statements.add(statement);
-    if (!Array.isArray(fact.cards) || !fact.cards.length) fail('Each fact needs at least one card.');
+    if (!Array.isArray(fact.cards) || !fact.cards.length) fail('사실마다 카드가 하나 이상 필요해요.');
     for (const card of fact.cards) {
-      object(card, ['question', 'answer'], 'Card');
-      nonblank(card.question, 'Question'); nonblank(card.answer, 'Answer');
+      object(card, ['question', 'answer'], '카드');
+      nonblank(card.question, '질문'); nonblank(card.answer, '답');
       const question = card.question.trim();
-      if (questions.has(question)) fail('Duplicate question; propose a distinct useful cue.');
+      if (questions.has(question)) fail('같은 질문이 중복됐어요. 서로 다른 질문을 제안해 주세요.');
       questions.add(question);
     }
   }
@@ -56,13 +56,13 @@ function validUnicode(text) {
   return true;
 }
 function validateFileInput(input) {
-  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('File input must be an object.');
+  if (!input || typeof input !== 'object' || Array.isArray(input)) fail('파일 입력 형식이 올바르지 않아요.');
   const { name, markdown } = input;
-  nonblank(name, 'File name');
-  if (/\p{Cc}/u.test(name)) fail('File name must not contain control characters.');
-  if (typeof markdown !== 'string' || !markdown.trim()) fail('Source Markdown must not be empty.');
-  if (!validUnicode(markdown)) fail('Source Markdown must contain valid Unicode, without unpaired surrogates.');
-  if (Buffer.byteLength(markdown, 'utf8') > 2 * 1024 * 1024) fail('Source Markdown exceeds the 2 MiB UTF-8 limit.');
+  nonblank(name, '파일 이름');
+  if (/\p{Cc}/u.test(name)) fail('파일 이름에 제어 문자를 넣을 수 없어요.');
+  if (typeof markdown !== 'string' || !markdown.trim()) fail('원본 Markdown이 비어 있어요.');
+  if (!validUnicode(markdown)) fail('원본 Markdown에 올바르지 않은 유니코드 문자가 있어요.');
+  if (Buffer.byteLength(markdown, 'utf8') > 2 * 1024 * 1024) fail('원본 Markdown이 2 MiB UTF-8 한도를 넘었어요.');
   const fingerprint = createHash('sha256').update(JSON.stringify([name, markdown]), 'utf8').digest('hex');
   return { name, markdown, fingerprint };
 }
@@ -70,15 +70,15 @@ const estimate = prompt => Math.ceil(Buffer.byteLength(instructions + JSON.strin
 function prepareFileChunks(options) {
   const { name, markdown } = validateFileInput(options);
   const { chunkBudget, ranges } = options;
-  if (!Number.isSafeInteger(chunkBudget) || chunkBudget < 1) fail('Input budget must be a positive safe whole number.');
+  if (!Number.isSafeInteger(chunkBudget) || chunkBudget < 1) fail('입력 예산은 양의 정수여야 해요.');
   const boundary = offset => !(offset > 0 && offset < markdown.length && high(markdown.charCodeAt(offset - 1)) && low(markdown.charCodeAt(offset)));
-  if (ranges !== undefined && !Array.isArray(ranges)) fail('Source ranges must be an array.');
+  if (ranges !== undefined && !Array.isArray(ranges)) fail('원본 범위는 배열이어야 해요.');
   const spans = ranges === undefined ? [{ start: 0, end: markdown.length }] : ranges.map(range => {
-    if (!range || !Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end) || range.start < 0 || range.end <= range.start || range.end > markdown.length || !boundary(range.start) || !boundary(range.end)) fail('Each source range must have valid, nonempty UTF-16 offsets at Unicode code-point boundaries.');
+    if (!range || !Number.isSafeInteger(range.start) || !Number.isSafeInteger(range.end) || range.start < 0 || range.end <= range.start || range.end > markdown.length || !boundary(range.start) || !boundary(range.end)) fail('원본 범위마다 유니코드 코드 포인트 경계에 맞는 올바른 UTF-16 오프셋이 필요해요.');
     return { start: range.start, end: range.end };
   });
   const ordered = [...spans].sort((a, b) => a.start - b.start);
-  if (ordered.some((span, index) => index && span.start < ordered[index - 1].end)) fail('Source ranges must not overlap.');
+  if (ordered.some((span, index) => index && span.start < ordered[index - 1].end)) fail('원본 범위는 겹칠 수 없어요.');
   const plan = (start, end) => {
     const input = { name, markdown: markdown.slice(start, end) }, prompt = promptFor(input);
     return { start, end, input, prompt, tokens: estimate(prompt) };

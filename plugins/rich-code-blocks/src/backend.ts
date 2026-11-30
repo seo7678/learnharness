@@ -19,11 +19,11 @@ export function activate(ctx: PluginBackendContext): () => void {
       instructionDisposers.push(ctx.registerInstructions({ agents: ["prober", "teacher", "practice"], text: INSTRUCTIONS[family] }));
     }
   };
-  const assertActive = () => { if (ctx.signal.aborted) throw new Error("Rich code blocks is disabled."); };
+  const assertActive = () => { if (ctx.signal.aborted) throw new Error("리치 코드 블록이 꺼져 있어요."); };
   updateInstructions();
   const unregisterGet = ctx.handle("get-settings", () => { assertActive(); return { ...settings }; });
   const nextRevision = () => {
-    if (settings.revision === Number.MAX_SAFE_INTEGER) throw new Error("Settings revision limit reached.");
+    if (settings.revision === Number.MAX_SAFE_INTEGER) throw new Error("설정 저장 한도에 도달했어요.");
     return settings.revision + 1;
   };
   const commit = (next: Settings, instructionsChanged = false) => {

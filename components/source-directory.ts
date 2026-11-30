@@ -27,7 +27,7 @@ export function useSourceDirectory(enabled: boolean) {
 		request.current = controller;
 		try {
 			const response = await fetch("/api/graph/sources", { cache: "no-store", signal: controller.signal });
-			if (!response.ok) throw new Error("Could not read folders.");
+			if (!response.ok) throw new Error("폴더를 불러오지 못했어요. 다시 시도해 주세요");
 			const body = await response.json() as SourceDirectory;
 			if (!controller.signal.aborted && current === version.current) setDirectory(body);
 		} catch {
@@ -54,7 +54,7 @@ export function useSourceDirectory(enabled: boolean) {
 					body: JSON.stringify(action),
 				});
 				const body = await response.json() as { createdFolderId?: unknown; error?: unknown };
-				if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : "Could not save folders.");
+				if (!response.ok) throw new Error(typeof body.error === "string" ? body.error : "폴더를 저장하지 못했어요. 다시 시도해 주세요");
 				// The acknowledgement describes the directory at commit time; a
 				// later window's write may already be reflected in an SSE read.
 				// Never install the POST snapshot. Reconcile with a fresh GET.

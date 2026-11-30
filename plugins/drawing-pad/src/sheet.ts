@@ -24,12 +24,12 @@ export function mountSheet(container: HTMLElement, ctx: PluginFrontendContext, s
   toolbar.setAttribute("role", "group");
   const viewport = document.createElement("div"); viewport.className = "drawing-pad-viewport";
   viewport.tabIndex = -1; viewport.dataset.pluginInitialFocus = "";
-  viewport.setAttribute("role", "group"); viewport.setAttribute("aria-label", "Drawing sheet");
+  viewport.setAttribute("role", "group"); viewport.setAttribute("aria-label", "그림판");
   const paper = document.createElement("div"); paper.className = "drawing-pad-paper";
-  const background = document.createElement("img"); background.alt = "Frozen question reference";
+  const background = document.createElement("img"); background.alt = "고정된 문제 참고 이미지";
   background.className = "drawing-pad-background"; background.draggable = false;
   const canvas = document.createElement("canvas"); canvas.className = "drawing-pad-ink";
-  canvas.setAttribute("aria-label", "Draw with a mouse or pen; pan with Hand or a right mouse drag");
+  canvas.setAttribute("aria-label", "마우스나 펜으로 그리세요. 손 도구나 마우스 오른쪽 버튼으로 화면을 이동해요.");
   const status = document.createElement("div"); status.className = "drawing-pad-status"; status.setAttribute("role", "status");
   paper.append(background, canvas); viewport.append(paper, status); root.append(toolbar, viewport); container.append(root);
   const buttons: PluginWidgetHandle<PluginButtonProps>[] = [];
@@ -44,7 +44,7 @@ export function mountSheet(container: HTMLElement, ctx: PluginFrontendContext, s
   let ink: CanvasRenderingContext2D | undefined;
   const inkContext = () => {
     ink ??= canvas.getContext("2d", { willReadFrequently: true }) ?? undefined;
-    if (!ink) throw new Error("Could not create the drawing canvas.");
+    if (!ink) throw new Error("그리기 캔버스를 만들지 못했어요.");
     return ink;
   };
   let view: { width: number; height: number; pixelRatio: number; origin: { x: number; y: number } } | undefined;
@@ -62,9 +62,9 @@ export function mountSheet(container: HTMLElement, ctx: PluginFrontendContext, s
       ...(icon ? { icon, iconOnly: true } : {}) }, { signal });
     buttons.push(handle); return handle;
   };
-  const pen = toolButton("Pen", () => sheets.setTool(state, "pen"), PEN);
-  const eraser = toolButton("Eraser", () => sheets.setTool(state, "eraser"), ERASER);
-  const hand = toolButton("Hand", () => sheets.setTool(state, "hand"), HAND);
+  const pen = toolButton("펜", () => sheets.setTool(state, "pen"), PEN);
+  const eraser = toolButton("지우개", () => sheets.setTool(state, "eraser"), ERASER);
+  const hand = toolButton("손", () => sheets.setTool(state, "hand"), HAND);
   const commitHistory = (strokes: Stroke[]) => sheets.update(state, strokes);
   const editable = () => !disposed && !signal.aborted && !preparing && !failure && !!state.draft && pointerId === undefined;
   const canUseEditingShortcuts = () => {
@@ -77,8 +77,8 @@ export function mountSheet(container: HTMLElement, ctx: PluginFrontendContext, s
   const undoHistory = () => { if (canUndo()) commitHistory(state.draft!.strokes.slice(0, -1)); };
   const togglePenEraser = () => { if (editable()) sheets.setTool(state, state.tool === "pen" ? "eraser" : "pen"); };
   const selectHand = () => { if (editable()) sheets.setTool(state, "hand"); };
-  const undo = toolButton("Undo", undoHistory, UNDO);
-  const clear = toolButton("Clear", () => { if (pointerId === undefined && state.draft) commitHistory([]); });
+  const undo = toolButton("실행 취소", undoHistory, UNDO);
+  const clear = toolButton("지우기", () => { if (pointerId === undefined && state.draft) commitHistory([]); });
   const sent = new Map<PluginWidgetHandle<PluginButtonProps>, Partial<PluginButtonProps>>();
   const setButton = (handle: PluginWidgetHandle<PluginButtonProps>, props: Pick<PluginButtonProps, "variant" | "disabled">) => {
     const last = sent.get(handle);
@@ -88,7 +88,7 @@ export function mountSheet(container: HTMLElement, ctx: PluginFrontendContext, s
   const renderChrome = () => {
     if (disposed) return;
     const draft = state.draft;
-    toolbar.setAttribute("aria-label", `Drawing tools. ${state.tool === "pen" ? "Pen" : state.tool === "eraser" ? "Eraser" : "Hand"} selected.`);
+    toolbar.setAttribute("aria-label", `그리기 도구. ${state.tool === "pen" ? "펜" : state.tool === "eraser" ? "지우개" : "손"} 선택됨`);
     setButton(pen, { variant: state.tool === "pen" ? "secondary" : "outline", disabled: preparing || !!failure });
     setButton(eraser, { variant: state.tool === "eraser" ? "secondary" : "outline", disabled: preparing || !!failure });
     setButton(hand, { variant: state.tool === "hand" ? "secondary" : "outline", disabled: preparing || !!failure });
@@ -98,7 +98,7 @@ export function mountSheet(container: HTMLElement, ctx: PluginFrontendContext, s
     canvas.style.cursor = panDrag ? "grabbing" : state.tool === "hand" ? "grab" : "default";
     status.hidden = !preparing && !failure;
     status.setAttribute("role", failure ? "alert" : "status");
-    status.textContent = failure ?? (preparing ? "Preparing drawing sheet…" : "");
+    status.textContent = failure ?? (preparing ? "그림판을 준비하는 중…" : "");
     paper.hidden = !draft || preparing || !!failure;
   };
   const layout = (): boolean => {

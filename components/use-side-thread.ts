@@ -111,10 +111,10 @@ export function useSideThread(chatId: string, messages: readonly LhMessage[], ge
 		if (token !== connection.current?.token) { await response.body?.cancel(); return; }
 		if (!response.ok) {
 			const body = await response.json().catch(() => null) as { error?: string | { message?: string } } | null;
-			throw new Error(typeof body?.error === "string" ? body.error : body?.error?.message ?? "The side conversation could not be reached.");
+			throw new Error(typeof body?.error === "string" ? body.error : body?.error?.message ?? "사이드 채팅에 연결하지 못했어요. 다시 시도해 주세요");
 		}
 		const reader = response.body?.getReader();
-		if (!reader) throw new Error("The side answer had no response stream.");
+		if (!reader) throw new Error("사이드 답변을 받지 못했어요. 다시 시도해 주세요");
 		const decoder = new TextDecoder(); let buffer = ""; let terminal = false;
 		const apply = (line: string) => {
 			if (!line.trim() || token !== connection.current?.token) return;
@@ -128,7 +128,7 @@ export function useSideThread(chatId: string, messages: readonly LhMessage[], ge
 				revision.current++; // an older GET must not rewind a newer stream tail
 				dispatch({ type: "text", threadId, text: event.text ?? "" });
 			}
-			else if (event.type === "error") throw new Error(event.error ?? "The side answer failed.");
+			else if (event.type === "error") throw new Error(event.error ?? "사이드 답변을 받지 못했어요. 다시 시도해 주세요");
 		};
 		try {
 			for (;;) {
@@ -138,7 +138,7 @@ export function useSideThread(chatId: string, messages: readonly LhMessage[], ge
 				let newline: number;
 				while ((newline = buffer.indexOf("\n")) >= 0) { apply(buffer.slice(0, newline)); buffer = buffer.slice(newline + 1); }
 			}
-			if (!terminal && token === connection.current?.token) throw new Error("The side answer disconnected. Reopen the conversation to reconnect.");
+			if (!terminal && token === connection.current?.token) throw new Error("사이드 답변 연결이 끊겼어요. 대화를 다시 열어 주세요");
 		} finally { reader.releaseLock(); }
 	}, [adopt]);
 
@@ -186,7 +186,7 @@ export function useSideThread(chatId: string, messages: readonly LhMessage[], ge
 			const response = await fetch(`/api/chats/${chatId}/side-chats`, {
 				method: "POST", headers: { "Content-Type": "application/json" }, signal: controller.signal,
 				body: JSON.stringify({ ...(existing ? { threadId: current.threadId } : { anchor: {
-					messageId: current.segmentId, partId: `${current.segmentId}-t0`, blockIndex: 0, blockText: "This teaching segment and its question.",
+					messageId: current.segmentId, partId: `${current.segmentId}-t0`, blockIndex: 0, blockText: "이 수업 내용과 문제",
 				} }), text, quotes: passage ? [passage.text] : [], ...(quote ? { quoteCitations: [quote] } : {}), requestId, ...(retry ? { retry: true, threadId: current.threadId } : {}), ...(working ? { working } : {}) }),
 			});
 			if (!response.ok) { await consume(response, current.threadId, token); return false; }

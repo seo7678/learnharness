@@ -22,7 +22,7 @@ export function PluginQuestionPart({ part, chatId }: { part: LhViewPart; chatId:
 			</>;
 		}
 		const cancellation = readPluginQuestionCancellation(part.result?.details ?? part.output, snapshot);
-		if (cancellation) return <p className="py-1 text-xs text-muted-foreground">Question dismissed</p>;
+		if (cancellation) return <p className="py-1 text-xs text-muted-foreground">문제를 닫았어요</p>;
 	}
-	return <p role="status" className="py-1 text-xs text-muted-foreground">{annotation.status === "unreadable" || part.state === "output-error" ? "Question unavailable" : "Preparing question…"}</p>;
+	return <p role="status" className="py-1 text-xs text-muted-foreground">{annotation.status === "unreadable" || part.state === "output-error" ? "문제를 불러올 수 없어요" : "문제를 준비하는 중…"}</p>;
 }

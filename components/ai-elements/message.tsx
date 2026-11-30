@@ -271,7 +271,7 @@ export const MessageBranchPrevious = ({
 
   return (
     <Button
-      aria-label="Previous branch"
+      aria-label="이전 분기"
       disabled={totalBranches <= 1}
       onClick={goToPrevious}
       size="icon-sm"
@@ -294,7 +294,7 @@ export const MessageBranchNext = ({
 
   return (
     <Button
-      aria-label="Next branch"
+      aria-label="다음 분기"
       disabled={totalBranches <= 1}
       onClick={goToNext}
       size="icon-sm"

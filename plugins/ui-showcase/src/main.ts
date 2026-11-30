@@ -23,10 +23,10 @@ export function activate(ctx: PluginFrontendContext): () => void {
   scope.own(ctx.registerAction({ id: "open-gallery", name: "UI Showcase", run: () => ctx.app.openView("gallery") }));
   scope.own(ctx.placeAction({ id: "gallery-sidebar", actionId: "open-gallery", location: "sidebar" }));
   scope.own(ctx.registerAction({
-    id: "open-surface", name: "UI Showcase surface",
+    id: "open-surface", name: "UI Showcase 화면",
     run(context) {
       if (context.placement !== "top-bar" || context.surface !== "session") {
-        throw new Error("UI Showcase surface requires a native session top-bar context.");
+        throw new Error("UI Showcase 화면은 대화 상단 바에서만 열 수 있어요.");
       }
       if (scope.signal.aborted) return;
       const target = context.surfaceTarget, existing = surfaces.get(target);
@@ -48,5 +48,5 @@ export function activate(ctx: PluginFrontendContext): () => void {
 }
 
 function missingCapabilities(names: string): never {
-  throw new Error(`UI Showcase requires the current feature/plugin-architecture public UI API. Missing capabilities: ${names}. No fallback UI is provided.`);
+  throw new Error(`UI Showcase에는 현재 플러그인 UI API가 필요해요. 빠진 기능: ${names}. 대체 화면은 제공하지 않아요.`);
 }

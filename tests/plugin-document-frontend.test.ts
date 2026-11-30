@@ -50,7 +50,7 @@ it("frontend documents rejects non-Files and pre-aborted calls without sending a
 	const f = await fixture(async () => { requests++; return Response.json(result); });
 	t.after(() => f.manager.dispose());
 	for (const invalid of ["/private/lesson.txt", new Blob(["not a File"]), null]) {
-		await assert.rejects(f.context.documents.toMarkdown(invalid as File), /File/);
+		await assert.rejects(f.context.documents.toMarkdown(invalid as File), /파일/);
 	}
 	const controller = new AbortController(); controller.abort();
 	await assert.rejects(f.context.documents.toMarkdown(new File(["text"], "lesson.txt"), { signal: controller.signal }), { name: "AbortError" });
@@ -84,13 +84,13 @@ it("frontend documents fences the old generation after disable/re-enable even wh
 	});
 	t.after(() => f.manager.dispose());
 	const old = f.context;
-	const rejected = assert.rejects(old.documents.toMarkdown(new File(["text"], "lesson.txt")), /no longer active/);
+	const rejected = assert.rejects(old.documents.toMarkdown(new File(["text"], "lesson.txt")), /더 이상 실행 중이 아니에요/);
 	f.manager.reconcile([{ ...info, enabled: false, status: "disabled" }]);
 	assert.equal(requestSignal.aborted, true);
 	f.manager.reconcile([info]); await tick();
 	assert.equal(f.contexts.length, 2);
 	response.resolve(Response.json(result)); await rejected;
-	await assert.rejects(old.documents.toMarkdown(new File(["late"], "lesson.txt")), /no longer active/);
+	await assert.rejects(old.documents.toMarkdown(new File(["late"], "lesson.txt")), /더 이상 실행 중이 아니에요/);
 	assert.equal(requests, 1);
 	assert.deepEqual(await f.contexts[1]!.documents.toMarkdown(new File(["current"], "lesson.txt")), result);
 });

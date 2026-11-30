@@ -108,7 +108,7 @@ test("null cancellation, thrown error, invalid replacement and type changes all 
 		let later = 0; const runner = new PluginSubmissionRunner();
 		const attempt: SubmissionAttempt = runner.begin(target, [owner(intercept as never), { ...owner(() => { later++; }), pluginId: "later" }], () => true)!;
 		if (index === 0) assert.equal(await attempt.prepare(input, []), null);
-		else await assert.rejects(attempt.prepare(input, []), /Could not prepare submission \(Fixture\): .*Your input has been kept/);
+		else await assert.rejects(attempt.prepare(input, []), /제출을 준비하지 못했어요 \(Fixture\): .*입력 내용은 그대로 보관했어요/);
 		assert.equal(later, 0); assert.equal(input.content.text, "draft"); assert.equal(runner.occupied, false);
 	}
 });

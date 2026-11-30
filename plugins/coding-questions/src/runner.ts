@@ -71,7 +71,7 @@ async function observeProcess(
     });
   } catch (error) {
     checkAbort(signal);
-    return result("error", null, `Could not launch test process: ${errorMessage(error)}`);
+    return result("error", null, `테스트 프로세스를 실행하지 못했어요: ${errorMessage(error)}`);
   }
 
   return new Promise<CodingTestResult>((resolve, reject) => {
@@ -112,10 +112,10 @@ async function observeProcess(
         try {
           await terminate();
           checkAbort(signal);
-          if (timedOut) resolve(result("error", exitCode, "Test process exceeded the 30 second timeout"));
-          else if (launchError) resolve(result("error", null, `Could not launch test process: ${launchError.message}`));
-          else if (exitSignal !== null) resolve(result("error", exitCode, `Test process terminated by signal ${exitSignal}`));
-          else if (exitCode === null) resolve(result("error", null, "Test process exited without an exit code"));
+          if (timedOut) resolve(result("error", exitCode, "테스트가 30초 제한을 넘겨서 중단됐어요"));
+          else if (launchError) resolve(result("error", null, `테스트 프로세스를 실행하지 못했어요: ${launchError.message}`));
+          else if (exitSignal !== null) resolve(result("error", exitCode, `테스트 프로세스가 신호 ${exitSignal}로 종료됐어요`));
+          else if (exitCode === null) resolve(result("error", null, "테스트 프로세스가 종료 코드 없이 끝났어요"));
           else resolve(result(exitCode === 0 ? "passed" : "failed", exitCode));
         } catch (error) { reject(error); }
         finally { signal?.removeEventListener("abort", onAbort); }

@@ -11,8 +11,8 @@ import type { ChatDeleteMode, ChatListItem, FolderDeletionScope } from "@/src/co
 export const TRACES_COPY = {
 	testid: "delete-traces",
 	checkbox: "delete-traces-checkbox",
-	title: "Also remove its graph traces",
-	body: "This session’s topics, links, and events leave the graph too. Topics other sessions or imported notes also cover survive; topics only this session created are removed entirely.",
+	title: "그래프 기록도 제거",
+	body: "이 대화의 주제, 연결, 이벤트도 그래프에서 제거해요. 다른 대화나 가져온 노트에 있는 주제는 남고, 이 대화에서만 만든 주제는 삭제해요",
 };
 
 export interface DeleteDialogCopy {
@@ -24,30 +24,28 @@ export interface DeleteDialogCopy {
 }
 
 export const SESSION_DELETE_COPY: DeleteDialogCopy = {
-	label: "Delete session",
+	label: "대화 삭제",
 	testid: "delete-session-dialog",
-	heading: "Delete session?",
-	body: "This permanently removes the session — its messages, background jobs, and extraction records. Everything it added to the graph stays unless you check below. This cannot be undone.",
+	heading: "대화를 삭제할까요?",
+	body: "대화와 메시지, 백그라운드 작업, 추출 기록을 영구 삭제해요. 아래에서 선택하지 않으면 그래프 기록은 남아요. 되돌릴 수 없어요",
 	traces: TRACES_COPY,
 };
-
-const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
 /** The folder Delete's wording (owner, 2026-11-18): the session dialog's
  *  shape, plural, saying what goes and where notes move. */
 export function folderDeleteCopy(input: { sessions: number; subfolders: number; notes: number; parentName: string | null }): DeleteDialogCopy {
-	const what = [count(input.sessions, "session", "sessions"), ...(input.subfolders ? [count(input.subfolders, "subfolder", "subfolders")] : [])].join(" and ");
+	const what = [`대화 ${input.sessions}개`, ...(input.subfolders ? [`하위 폴더 ${input.subfolders}개`] : [])].join(", ");
 	const notes = input.notes
-		? ` ${count(input.notes, "imported notes file", "imported notes files")} inside ${input.notes === 1 ? "moves" : "move"} to ${input.parentName === null ? "the top level" : `“${input.parentName}”`}.`
+		? ` 가져온 노트 파일 ${input.notes}개는 ${input.parentName === null ? "최상위 폴더" : `“${input.parentName}”`}로 이동해요.`
 		: "";
 	return {
-		label: "Delete folder",
+		label: "폴더 삭제",
 		testid: "delete-folder-dialog",
-		heading: "Delete folder?",
-		body: `This permanently removes the folder and the ${what} inside — the sessions’ messages, background jobs, and extraction records. Everything they added to the graph stays unless you check below.${notes} This cannot be undone.`,
+		heading: "폴더를 삭제할까요?",
+		body: `폴더와 안에 있는 ${what}, 대화의 메시지, 백그라운드 작업, 추출 기록을 영구 삭제해요. 아래에서 선택하지 않으면 그래프 기록은 남아요.${notes} 되돌릴 수 없어요`,
 		traces: {
-			title: "Also remove their graph traces",
-			body: "These sessions’ topics, links, and events leave the graph too. Topics other sessions or imported notes also cover survive; topics only these sessions created are removed entirely.",
+			title: "그래프 기록도 제거",
+			body: "이 대화들의 주제, 연결, 이벤트도 그래프에서 제거해요. 다른 대화나 가져온 노트에 있는 주제는 남고, 이 대화들에서만 만든 주제는 삭제해요",
 		},
 	};
 }
@@ -119,13 +117,13 @@ export function DeleteSessionDialog({
 			if (!res.ok) {
 				// 409 (turn/jobs running) and 503 (extraction winding down) are
 				// both retryable — keep the dialog open, show the server's line.
-				setFailure({ code: body.code ?? "error", error: body.error ?? `Delete failed (${res.status})` });
+				setFailure({ code: body.code ?? "error", error: body.error ?? `삭제하지 못했어요 (${res.status}). 다시 시도해 주세요` });
 				setBusy(false);
 				return;
 			}
 			onDeleted(chat.id, mode, body.graphRevision ?? 0);
 		} catch {
-			setFailure({ code: "network", error: "Delete failed — network error. Try again." });
+			setFailure({ code: "network", error: "네트워크 오류로 삭제하지 못했어요. 다시 시도해 주세요" });
 			setBusy(false);
 		}
 	};
@@ -224,7 +222,7 @@ export function DeleteSessionBody({
 						disabled={busy}
 						className="ml-3 text-xs text-foreground underline-offset-2 hover:underline disabled:opacity-40"
 					>
-						Try again
+						다시 시도
 					</button>
 				</div>
 			)}
@@ -239,7 +237,7 @@ export function DeleteSessionBody({
 					disabled={busy}
 					className="rounded-sm px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
 				>
-					Cancel
+					닫기
 				</button>
 				<button
 					type="button"
@@ -248,7 +246,7 @@ export function DeleteSessionBody({
 					disabled={busy}
 					className="rounded-sm border border-destructive/50 bg-destructive/10 px-3 py-1.5 text-xs text-destructive transition-colors hover:bg-destructive/20 disabled:opacity-40"
 				>
-					{busy ? "Deleting…" : "Delete"}
+					{busy ? "삭제 중…" : "삭제"}
 				</button>
 			</div>
 		</div>
@@ -292,17 +290,17 @@ export function DeleteFolderDialog({
 			});
 			const body = (await res.json()) as { error?: string; code?: string; graphRevision?: number; deletedChatIds?: string[] };
 			if (body.code === "folder_scope_changed" || body.code === "not_found") {
-				onStale(body.error ?? "This folder changed. Nothing was deleted.");
+				onStale(body.error ?? "폴더가 변경됐어요. 삭제된 항목은 없어요");
 				return;
 			}
 			if (!res.ok) {
-				setFailure({ code: body.code ?? "error", error: body.error ?? `Delete failed (${res.status})` });
+				setFailure({ code: body.code ?? "error", error: body.error ?? `삭제하지 못했어요 (${res.status}). 다시 시도해 주세요` });
 				setBusy(false);
 				return;
 			}
 			onDeleted({ deletedChatIds: body.deletedChatIds ?? [], graphRevision: body.graphRevision ?? 0 });
 		} catch {
-			setFailure({ code: "network", error: "Delete failed — network error. Try again." });
+			setFailure({ code: "network", error: "네트워크 오류로 삭제하지 못했어요. 다시 시도해 주세요" });
 			setBusy(false);
 		}
 	};

@@ -18,7 +18,7 @@ const prose = Source_Sans_3({ subsets: ["latin"], variable: "--font-sans3" });
 
 export const metadata: Metadata = {
 	title: "Learning Harness",
-	description: "A teacher agent with a memory — sessions, quizzes, and a knowledge graph of what you know.",
+	description: "기억하는 튜터 에이전트 — 대화, 퀴즈, 지식 그래프로 함께 배워요",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

@@ -33,8 +33,8 @@ test('file validation preserves exact strings and returns a stable, pair-delimit
   assert.notEqual(fingerprint('Notes.md', 'Text'), fingerprint('Notes.md', 'Text '));
   assert.notEqual(fingerprint('Notes.md', 'é'), fingerprint('Notes.md', 'e\u0301'));
   for (const markdown of [' \n\t ', '\ufeff', '\ufeff \r\n\t ']) {
-    assert.throws(() => validateFileInput({ name: 'Whitespace.md', markdown }), /Markdown must not be empty/);
-    assert.throws(() => chunks(markdown), /Markdown must not be empty/);
+    assert.throws(() => validateFileInput({ name: 'Whitespace.md', markdown }), /Markdown이 비어 있어요/);
+    assert.throws(() => chunks(markdown), /Markdown이 비어 있어요/);
   }
 });
 
@@ -43,7 +43,7 @@ test('file validation rejects blank/control-containing names, missing text, and 
     assert.throws(() => validateFileInput(input));
   }
   for (const control of ['\0', '\n', '\r', '\t', '\x1f', '\x7f', '\u0085', '\u009f']) {
-    assert.throws(() => validateFileInput({ name: `Bad${control}name.md`, markdown: 'x' }), /name.*control/i);
+    assert.throws(() => validateFileInput({ name: `Bad${control}name.md`, markdown: 'x' }), /이름.*제어 문자/);
   }
 });
 
@@ -56,7 +56,7 @@ test('the 2 MiB source cap counts UTF-8 bytes and rejects unpaired surrogates ra
   assert.throws(() => validateFileInput({ name: 'emoji.md', markdown: emoji + 'a' }), /2 MiB UTF-8/);
   assert.throws(() => validateFileInput({ name: 'wide.md', markdown: '界'.repeat(Math.ceil(limit / 3)) }), /2 MiB UTF-8/);
   for (const markdown of ['\ud800', '\udc00', 'x\ud800y', '😀\udfff', '\ud800\ud800']) {
-    assert.throws(() => validateFileInput({ name: 'bad.md', markdown }), /valid Unicode/);
+    assert.throws(() => validateFileInput({ name: 'bad.md', markdown }), /올바르지 않은 유니코드/);
   }
 });
 
@@ -91,9 +91,9 @@ test('result validation enforces strict output shapes, nonblank text and nonempt
 });
 
 test('duplicate trimmed statements and questions trigger repair across the whole result without case folding or mutation', () => {
-  assert.throws(() => validateResult({ facts: [fact('Same fact', 'Q1'), fact(' Same fact \n', 'Q2')] }), /Duplicate fact statement/);
-  assert.throws(() => validateResult({ facts: [fact('Fact one', 'Same question'), fact('Fact two', ' Same question\t')] }), /Duplicate question/);
-  assert.throws(() => validateResult({ facts: [{ ...fact(), cards: [{ question: 'Q', answer: 'A' }, { question: ' Q ', answer: 'B' }] }] }), /Duplicate question/);
+  assert.throws(() => validateResult({ facts: [fact('Same fact', 'Q1'), fact(' Same fact \n', 'Q2')] }), /같은 사실 설명이 중복됐어요/);
+  assert.throws(() => validateResult({ facts: [fact('Fact one', 'Same question'), fact('Fact two', ' Same question\t')] }), /같은 질문이 중복됐어요/);
+  assert.throws(() => validateResult({ facts: [{ ...fact(), cards: [{ question: 'Q', answer: 'A' }, { question: ' Q ', answer: 'B' }] }] }), /같은 질문이 중복됐어요/);
   const result = { facts: [fact('Case-sensitive statement', 'Case-sensitive question'), fact('case-sensitive statement', 'case-sensitive question')] };
   const before = JSON.stringify(result);
   assert.doesNotThrow(() => validateResult(result));
@@ -139,7 +139,7 @@ test('long blocks split only at code-point boundaries using source characters, w
 });
 
 test('positive source budgets are independent of prompt/schema and filename overhead', () => {
-  for (const chunkBudget of [0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) assert.throws(() => chunks('x', { chunkBudget }), /budget/);
+  for (const chunkBudget of [0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) assert.throws(() => chunks('x', { chunkBudget }), /입력 예산/);
   const source = 'a😀bc😀def';
   const shortName = chunks(source, { chunkBudget: 1 });
   const longName = chunks(source, { name: 'Very long file name '.repeat(1000), chunkBudget: 1 });
@@ -183,6 +183,6 @@ test('retry ranges preserve separate exact spans, never bridge gaps or merge adj
 
 test('retry ranges reject invalid offsets, overlapping spans and surrogate-pair cuts', () => {
   for (const ranges of [null, {}, [null], [{ start: 0, end: 0 }], [{ start: -1, end: 2 }], [{ start: 0, end: 99 }], [{ start: 0.5, end: 2 }], [{ start: 0, end: 3 }, { start: 2, end: 4 }], [{ start: 1, end: 3 }], [{ start: 0, end: 1 }]]) {
-    assert.throws(() => chunks('😀abc', { ranges }), /range|offset|overlap/i);
+    assert.throws(() => chunks('😀abc', { ranges }), /범위|오프셋|겹칠/);
   }
 });

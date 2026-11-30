@@ -69,7 +69,7 @@ it("registration eagerly binds only its already-connected direct region with a d
 			const other = f.document.createElement("main"); other.innerHTML = region; f.document.body.append(other);
 			const boundary = registerSurfaceBoundary(f.body, signal.signal, createInteractionLayers());
 			assert.equal(boundary.stack, null, `must not capture a nested, malformed, SVG or unrelated page region: ${html}`);
-			assert.throws(() => requireSurfaceBoundary(boundary.target), /Surface target is no longer active/);
+			assert.throws(() => requireSurfaceBoundary(boundary.target), /화면 대상이 더 이상 활성 상태가 아니에요/);
 		} finally { signal.abort(); }
 	}
 });
@@ -80,6 +80,6 @@ it("disconnected page bodies cannot expose a current target or eagerly capture a
 		const boundary = registerSurfaceBoundary(f.body, life.signal, createInteractionLayers());
 		assert.equal(boundary.stack, null); assert.equal(findCurrentSurfaceBoundary(f.document), undefined);
 		assert.equal(findSurfaceBoundary(boundary.target), undefined);
-		assert.throws(() => requireSurfaceBoundary(boundary.target), /Surface target is no longer active/);
+		assert.throws(() => requireSurfaceBoundary(boundary.target), /화면 대상이 더 이상 활성 상태가 아니에요/);
 	} finally { life.abort(); }
 });

@@ -47,7 +47,7 @@ it("registered renderers override native plugin dispatch/result bodies; disable 
 		assert.match(document.body.textContent!, /Custom result body/);
 		const details = document.querySelector('[data-testid="plugin-worker-result"]')!;
 		assert.equal(details.hasAttribute("open"), false);
-		assert.match(document.querySelector('[data-testid="plugin-worker-header"]')!.textContent!, /check_sources succeeded/);
+		assert.match(document.querySelector('[data-testid="plugin-worker-header"]')!.textContent!, /check_sources 완료/);
 		assert.match(document.querySelector('[role="alert"]')!.textContent!, /Formatter unavailable/);
 		assert.equal(document.querySelector('[data-testid="plugin-worker-fallback"]'), null);
 		assert.equal(seen[0]!.signal.aborted, true);
@@ -57,18 +57,18 @@ it("registered renderers override native plugin dispatch/result bodies; disable 
 			assert.ok(surface, `the registered ${presentation} presentation controls the host surface`);
 			assert.equal(document.querySelector("details"), null, "elaborate/unframed custom results are not nested inside collapsed results");
 			assert.ok(surface.querySelector('[data-testid="custom-rich-body"]'));
-			assert.equal(surface.querySelector('[data-testid="plugin-worker-header"]')!.textContent, `check_sources_${presentation} succeeded`);
+			assert.equal(surface.querySelector('[data-testid="plugin-worker-header"]')!.textContent, `check_sources_${presentation} 완료`);
 			assert.equal(surface.className.includes("border"), presentation === "card");
 			assert.match(document.querySelector('[role="alert"]')!.textContent!, /Formatter unavailable/);
 		}
 		await render(<PluginWorkerCard result={result} toolCallId="original-call" />);
 		await act(async () => { owner.manager.reconcile([{ ...info, enabled: false, status: "disabled" }]); });
 		assert.equal(seen[1]!.signal.aborted, true);
-		assert.match(document.querySelector('[data-testid="plugin-worker-fallback"]')!.textContent!, /Persisted result textTask details/);
+		assert.match(document.querySelector('[data-testid="plugin-worker-fallback"]')!.textContent!, /Persisted result text작업 상세/);
 		assert.match(document.body.textContent!, /Authoritative outcome/);
 		assert.equal(document.querySelector("[data-plugin-renderer]"), null);
 		await render(<ToolPartRenderer part={ack} />);
-		assert.match(document.querySelector('[data-testid="dispatch-card"]')!.textContent!, /Plugin workerDispatched/);
+		assert.match(document.querySelector('[data-testid="dispatch-card"]')!.textContent!, /플러그인 작업작업을 시작하는 중…/);
 		assert.equal(document.querySelector('[data-testid="tool-call-card"]'), null);
 	} finally {
 		try { await act(async () => { root.unmount(); }); await owner.manager.dispose(); }

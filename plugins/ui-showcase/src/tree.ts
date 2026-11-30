@@ -3,19 +3,19 @@ import { Scope, button, element, example, note, readout } from "./dom.ts";
 
 /** Synthetic controlled values only; the host owns row presentation and keyboard behavior. */
 export function mountTreeDemo(ui: PluginUi, body: HTMLElement, life: Scope): void {
-  note(body, "A small synthetic directory using the host tree. Shared item appears under both folders with independent occurrence keys. Selection is optional and never cascades from folders to children. Hiding selection preserves it; Reset clears this family's state.");
-  note(body, "Click a row, then use the host's arrow-row navigation; Space selects an enabled host checkbox. The editable draft keeps its normal input keys. This example owns its 36rem minimum width and horizontal scrolling, not a responsive tree engine.");
+  note(body, "앱 트리로 만든 작은 예시 디렉터리예요. 공유 항목은 두 폴더 아래에 각각 독립된 키로 나타나요. 선택은 선택 사항이며 폴더에서 하위 항목으로 번지지 않아요. 선택을 숨겨도 유지되고, 초기화하면 이 예시의 상태가 지워져요.");
+  note(body, "행을 클릭한 뒤 앱의 화살표 행 이동을 쓰세요. Space는 활성화된 앱 체크박스를 선택해요. 편집 가능한 초안 입력은 원래 입력 키를 그대로 써요. 이 예시는 36rem 최소 너비와 가로 스크롤을 직접 쓰고, 반응형 트리 엔진은 쓰지 않아요.");
   let selectionEnabled = false;
   const selectedOccurrenceKeys = new Set<string>();
   const expanded: Record<string, boolean> = { "example-folder": true, "another-folder": true };
-  let draft = "Local draft";
-  let lastCallback = "none";
+  let draft = "로컬 초안";
+  let lastCallback = "없음";
   const show = readout(body, "tree");
   let tree: PluginWidgetHandle<PluginTreeProps>;
-  const toggle = button(ui, body, life, "toggle-tree-selection", { label: "Enable selection", variant: "outline", onClick() {
+  const toggle = button(ui, body, life, "toggle-tree-selection", { label: "선택 사용", variant: "outline", onClick() {
     if (life.signal.aborted) return;
     selectionEnabled = !selectionEnabled;
-    lastCallback = selectionEnabled ? "selection enabled" : "selection disabled";
+    lastCallback = selectionEnabled ? "선택 켜짐" : "선택 꺼짐";
     render();
   } });
 
@@ -25,10 +25,10 @@ export function mountTreeDemo(ui: PluginUi, body: HTMLElement, life: Scope): voi
     const content = new Scope(signal);
     if (life.signal.aborted || content.signal.aborted) { content.dispose(); return content.dispose; }
     const root = element("div");
-    root.append(element("div", "Draft note", "ui-showcase-label font-ui text-xs"));
+    root.append(element("div", "초안 메모", "ui-showcase-label font-ui text-xs"));
     const input = element("input", undefined, "font-ui text-sm");
     input.type = "text";
-    input.setAttribute("aria-label", "Directory draft");
+    input.setAttribute("aria-label", "디렉터리 초안");
     input.value = draft;
     const change = () => {
       if (life.signal.aborted || content.signal.aborted) return;
@@ -47,20 +47,20 @@ export function mountTreeDemo(ui: PluginUi, body: HTMLElement, life: Scope): voi
     },
   } } : {};
   const folder = (key: string, title: string, children: readonly PluginTreeRow[]): PluginTreeRow => ({
-    key, content: title, cells: { kind: "Folder", state: expanded[key] ? "Expanded" : "Collapsed" }, children,
-    ...selection(key, `Select ${title}`),
-    disclosure: { label: `Toggle ${title}`, expanded: expanded[key]!, onChange(value) {
+    key, content: title, cells: { kind: "폴더", state: expanded[key] ? "펼침" : "접힘" }, children,
+    ...selection(key, `${title} 선택`),
+    disclosure: { label: `${title} 펼치기/접기`, expanded: expanded[key]!, onChange(value) {
       if (life.signal.aborted) return;
       expanded[key] = value; lastCallback = `disclosure.onChange: ${key}`; render();
     } },
   });
   const rows = (): PluginTreeRow[] => [
-    folder("example-folder", "Example folder", [
-      { key: "example-folder/shared-item", content: "Shared item", cells: { kind: "Note", state: "Repeated" }, ...selection("example-folder/shared-item", "Select Shared item in Example folder") },
-      { key: "example-folder/draft-note", content: draftContent, cells: { kind: "Draft", state: "Editable" }, ...selection("example-folder/draft-note", "Select Draft note") },
+    folder("example-folder", "예시 폴더", [
+      { key: "example-folder/shared-item", content: "공유 항목", cells: { kind: "메모", state: "중복" }, ...selection("example-folder/shared-item", "예시 폴더의 공유 항목 선택") },
+      { key: "example-folder/draft-note", content: draftContent, cells: { kind: "초안", state: "편집 가능" }, ...selection("example-folder/draft-note", "초안 메모 선택") },
     ]),
-    folder("another-folder", "Another folder", [
-      { key: "another-folder/shared-item", content: "Shared item", cells: { kind: "Note", state: "Repeated" }, ...selection("another-folder/shared-item", "Select Shared item in Another folder") },
+    folder("another-folder", "다른 폴더", [
+      { key: "another-folder/shared-item", content: "공유 항목", cells: { kind: "메모", state: "중복" }, ...selection("another-folder/shared-item", "다른 폴더의 공유 항목 선택") },
     ]),
   ];
   const viewport = example(body, "tree");
@@ -68,14 +68,14 @@ export function mountTreeDemo(ui: PluginUi, body: HTMLElement, life: Scope): voi
   const minimum = element("div"); minimum.style.minWidth = "36rem";
   viewport.append(minimum);
   tree = life.widget(ui.mountTree(minimum, {
-    label: "Directory example", header: "Name", rows: rows(), columns: [
-      { key: "kind", header: "Kind", width: 56 },
-      { key: "state", header: "State", width: 80 },
+    label: "디렉터리 예시", header: "이름", rows: rows(), columns: [
+      { key: "kind", header: "종류", width: 56 },
+      { key: "state", header: "상태", width: 80 },
     ],
   }, { signal: life.signal }));
   function render() {
     tree.update({ rows: rows() });
-    toggle.update({ label: selectionEnabled ? "Disable selection" : "Enable selection" });
+    toggle.update({ label: selectionEnabled ? "선택 사용 안 함" : "선택 사용" });
     show({ selectionEnabled, selectedOccurrenceKeys: [...selectedOccurrenceKeys], expanded: { ...expanded }, draft, lastCallback });
   }
   render();

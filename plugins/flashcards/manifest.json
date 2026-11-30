@@ -4,7 +4,7 @@
   "name": "Flashcards",
   "version": "0.1.0",
   "minAppVersion": "0.4.1",
-  "description": "Generate fact-recall cues from your knowledge graph and review them with FSRS-6. Generation uses your configured model and may incur cost. Native only; no Anki integration.",
+  "description": "지식 그래프에서 암기 카드를 만들고 FSRS-6으로 복습해요. 설정한 모델을 사용하므로 비용이 들 수 있어요. Anki와 연동하지 않아요.",
   "main": "main.js",
   "backend": "backend.cjs",
   "styles": "styles.css"

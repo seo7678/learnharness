@@ -98,19 +98,19 @@ export class SubmissionAttempt {
 				open = false;
 				if (this.signal.aborted || !owner.isCurrent() || !this.current()) { this.cancel(); throw aborted(); }
 				owner.report(error); this.cancel();
-				throw new Error(`Could not prepare submission (${owner.pluginName}): ${error instanceof Error ? error.message : String(error)}. Your input has been kept.`);
+				throw new Error(`제출을 준비하지 못했어요 (${owner.pluginName}): ${error instanceof Error ? error.message : String(error)}. 입력 내용은 그대로 보관했어요.`);
 			}
 		}
 		this.check(); return result;
 	}
 	preparationFailure(error: unknown): Error {
 		const message = error instanceof Error ? error.message : String(error);
-		if (message.startsWith("Could not prepare submission (")) return error as Error;
+		if (message.startsWith("제출을 준비하지 못했어요 (")) return error as Error;
 		if (this.lastOwner) {
 			this.lastOwner.report(error);
-			return new Error(`Could not prepare submission (${this.lastOwner.pluginName}): ${message}. Your input has been kept.`);
+			return new Error(`제출을 준비하지 못했어요 (${this.lastOwner.pluginName}): ${message}. 입력 내용은 그대로 보관했어요.`);
 		}
-		return new Error(`${message}${message.includes("Your input has been kept.") ? "" : ". Your input has been kept."}`);
+		return new Error(`${message}${message.includes("입력 내용은 그대로 보관했어요.") ? "" : " 입력 내용은 그대로 보관했어요."}`);
 	}
 	/** Freeze observer registration before the first POST. */
 	deliver() { this.check(); this.phase = "delivering"; this.changed(); }

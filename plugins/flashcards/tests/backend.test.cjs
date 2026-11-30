@@ -176,7 +176,7 @@ test('content deletion validates the whole selection and stale snapshots atomica
   assert.deepEqual(h.disk(), before); assert.equal(h.state().propositions[0].cues.length, 2);
   await h.call('delete-content', input); const accepted = h.disk();
   h.activate(); await h.call('delete-content', input); assert.deepEqual(h.disk(), accepted, 'same request cannot delete more content or fail as stale');
-  await assert.rejects(h.call('delete-content', { ...input, deleteEmptyDecks: false }), /different work/);
+  await assert.rejects(h.call('delete-content', { ...input, deleteEmptyDecks: false }), /다른 작업에 이미 사용됐어요/);
 });
 
 test('legacy tombstones are purged on activation without losing text-free manual creation receipts or past review statistics', async t => {
@@ -211,7 +211,7 @@ test('file source data follows its deck, not its last target; deleted decks cann
   assert.equal(h.state().propositions.length, 0); assert.equal(h.catalogReads, reads); assert.equal(h.workers.starts, starts);
   await h.call('delete-deck', { id: batch.deckId });
   assert.equal(fs.existsSync(sourceFile), false); assert.equal(h.disk().fileSources[batch.sourceId], undefined);
-  await assert.rejects(h.call('open-file-deck', { sourceId: batch.sourceId }), /File source not found/);
+  await assert.rejects(h.call('open-file-deck', { sourceId: batch.sourceId }), /파일 소스를 찾지 못했어요/);
   const fresh = await h.call('preflight-file', input); assert.ok(fresh.id); assert.equal(fresh.existingSourceId, undefined);
   assert.equal(h.state().decks.length, 0); assert.equal(h.workers.starts, starts, 'upload still requires fresh confirmation');
 });
@@ -222,9 +222,9 @@ test('all deletion entry points reject active and cancelling generation; cancell
   const [task] = await h.start(['p1']);
   const checkBlocked = async () => {
     const before = h.disk();
-    await assert.rejects(h.call('delete-content', { cueIds: [p.cues[0].id], revision: h.state().revision, deleteEmptyDecks: true, requestId: randomUUID() }), /generation to finish or cancel/);
-    await assert.rejects(h.call('delete-deck', { id: deckId }), /generation to finish or cancel/);
-    await assert.rejects(h.call('delete-cue', { propositionId: p.id, cueId: p.cues[0].id, version: p.version }), /generation to finish or cancel/);
+    await assert.rejects(h.call('delete-content', { cueIds: [p.cues[0].id], revision: h.state().revision, deleteEmptyDecks: true, requestId: randomUUID() }), /생성이 끝나거나 취소된 뒤/);
+    await assert.rejects(h.call('delete-deck', { id: deckId }), /생성이 끝나거나 취소된 뒤/);
+    await assert.rejects(h.call('delete-cue', { propositionId: p.id, cueId: p.cues[0].id, version: p.version }), /생성이 끝나거나 취소된 뒤/);
     assert.deepEqual(h.disk(), before);
   };
   await checkBlocked(); await h.call('cancel-generation', { batchId: h.state().batch.id }); await checkBlocked();
@@ -243,7 +243,7 @@ test('failed saved-source cleanup is durable and retryable without restoring con
     return unlink(filename);
   });
   const deletion = { deckIds: [batch.deckId], revision: h.state().revision, deleteEmptyDecks: true, requestId: 'cleanup-retry' };
-  try { await assert.rejects(h.call('delete-content', deletion), /cleanup is pending/); }
+  try { await assert.rejects(h.call('delete-content', deletion), /저장 파일 정리가 남아 있어요/); }
   finally { failure.mock.restore(); }
   assert.equal(h.state().decks.length, 0); assert.equal(h.state().propositions.length, 0); assert.equal(h.disk().fileSources[batch.sourceId], undefined);
   assert.deepEqual(h.disk().pendingSourceRemovals, [batch.sourceId]); assert.equal(fs.existsSync(sourceFile), true);
@@ -261,7 +261,7 @@ test('activation completes pending source cleanup after its final metadata write
     if (++writes === 2) throw new Error('Cleanup marker save unavailable');
     return rename(...args);
   });
-  try { await assert.rejects(h.call('delete-content', deletion), /cleanup is pending/); }
+  try { await assert.rejects(h.call('delete-content', deletion), /저장 파일 정리가 남아 있어요/); }
   finally { failure.mock.restore(); }
   assert.equal(fs.existsSync(path.join(h.directory, 'sources', `${batch.sourceId}.md`)), false);
   assert.deepEqual(h.disk().pendingSourceRemovals, [batch.sourceId]);
@@ -296,7 +296,7 @@ test('activation forgets legacy orphaned file sources rather than recreating del
   assert.equal(fs.existsSync(path.join(h.directory, 'sources', `${batch.sourceId}.md`)), false);
   assert.equal(h.state().propositions[0].id, p.id); assert.equal(h.state().propositions[0].archived, false);
   assert.ok((await h.call('preflight-file', input)).id);
-  await assert.rejects(h.call('open-file-deck', { sourceId: batch.sourceId }), /File source not found/);
+  await assert.rejects(h.call('open-file-deck', { sourceId: batch.sourceId }), /파일 소스를 찾지 못했어요/);
   assert.deepEqual(h.state().decks.map(d => d.id), [keep.id]);
 });
 
@@ -344,7 +344,7 @@ test('manual creation receipts survive restart, editing and deletion; duplicate 
   const create = { deckId: h.state().decks[0].id, name: 'Target', question: 'Question', answer: 'Answer', requestId: 'create-once' };
   const first = await h.call('create-card', create), before = h.disk();
   const repeated = await h.call('create-card', create); assert.equal(repeated.propositionId, first.propositionId); assert.equal(repeated.cueId, first.cueId); assert.deepEqual(h.disk(), before);
-  await assert.rejects(h.call('create-card', { ...create, answer: 'Different' }), /different work/);
+  await assert.rejects(h.call('create-card', { ...create, answer: 'Different' }), /다른 작업에 이미 사용됐어요/);
   const append = { propositionId: first.propositionId, question: 'Second', answer: 'Answer', requestId: 'append-once' };
   const second = await h.call('create-cue', append);
   await h.call('save-cue', { propositionId: first.propositionId, cueId: second.cueId, question: 'Edited', answer: 'Edited answer', version: h.state().propositions[0].version });
@@ -352,19 +352,19 @@ test('manual creation receipts survive restart, editing and deletion; duplicate 
   h.activate(); const saved = h.disk();
   const retry = await h.call('create-cue', append); assert.equal(retry.cueId, second.cueId); assert.deepEqual(h.disk(), saved);
   const retryCreate = await h.call('create-card', create); assert.equal(retryCreate.propositionId, first.propositionId); assert.deepEqual(h.disk(), saved);
-  await assert.rejects(h.call('create-cue', { ...append, question: 'Changed request' }), /different work/);
+  await assert.rejects(h.call('create-cue', { ...append, question: 'Changed request' }), /다른 작업에 이미 사용됐어요/);
   assert.equal(h.state().propositions.length, 1); assert.equal(h.state().propositions[0].cues.length, 1);
 });
 
 test('manual writes reject blank content, missing destinations and archived graph targets without partial mutation', async t => {
   const h = harness(t); await h.generate(cards('p1', 'Graph cue'));
   const input = { deckId: h.state().decks[0].id, name: 'Name', question: 'Question', answer: 'Answer', requestId: 'new' }, before = h.disk();
-  for (const key of ['name', 'question', 'answer', 'requestId']) await assert.rejects(h.call('create-card', { ...input, [key]: '  ' }), /blank/);
-  await assert.rejects(h.call('create-card', { ...input, deckId: 'missing' }), /Deck not found/);
-  await assert.rejects(h.call('create-cue', { propositionId: 'missing', question: 'Q', answer: 'A', requestId: 'x' }), /Proposition not found/);
-  for (const key of ['question', 'answer', 'requestId']) await assert.rejects(h.call('create-cue', { propositionId: 'p1', question: 'Q', answer: 'A', requestId: 'x', [key]: '' }), /blank/);
+  for (const key of ['name', 'question', 'answer', 'requestId']) await assert.rejects(h.call('create-card', { ...input, [key]: '  ' }), /필수 항목이 비어 있어요/);
+  await assert.rejects(h.call('create-card', { ...input, deckId: 'missing' }), /덱을 찾지 못했어요/);
+  await assert.rejects(h.call('create-cue', { propositionId: 'missing', question: 'Q', answer: 'A', requestId: 'x' }), /명제를 찾지 못했어요/);
+  for (const key of ['question', 'answer', 'requestId']) await assert.rejects(h.call('create-cue', { propositionId: 'p1', question: 'Q', answer: 'A', requestId: 'x', [key]: '' }), /필수 항목이 비어 있어요/);
   h.graph.propositions = [];
-  await assert.rejects(h.call('create-cue', { propositionId: 'p1', question: 'Q', answer: 'A', requestId: 'x' }), /no longer|archived/);
+  await assert.rejects(h.call('create-cue', { propositionId: 'p1', question: 'Q', answer: 'A', requestId: 'x' }), /더 이상 지식 그래프에 없어요/);
   assert.deepEqual(h.disk(), before);
 });
 
@@ -401,11 +401,11 @@ test('file preflight is temporary and validates inputs before catalog access; co
   assert.equal(ledger.includes('UNIQUE SOURCE MARKDOWN'), false); assert.equal(ledger.includes('markdown'), false);
   const task = h.workers.service.list()[0];
   assert.equal(task.workerId, 'generate-file-facts-v1'); assert.equal(task.input.sourceId, source.id); assert.equal(task.input.markdown, input.markdown);
-  assert.throws(() => h.workers.stage(task.id, { facts: [{ name: 'Invalid', statement: 'No cue', cards: [] }] }), /at least one card/);
+  assert.throws(() => h.workers.stage(task.id, { facts: [{ name: 'Invalid', statement: 'No cue', cards: [] }] }), /카드가 하나 이상 필요해요/);
   h.workers.stage(task.id, fileResult(fileFact('Unaccepted', 'Nonterminal results do not apply', 'Staged cue'))); await flush();
   assert.equal(h.state().propositions.length, 0);
   await h.call('start-generation', request); assert.equal(h.workers.starts, 1);
-  await assert.rejects(h.call('start-generation', { ...request, preflightId: 'another' }), /different work/);
+  await assert.rejects(h.call('start-generation', { ...request, preflightId: 'another' }), /다른 작업에 이미 사용됐어요/);
   await h.complete(task, fileResult());
   assert.equal(h.state().batch.status, 'completed'); assert.equal(h.state().decks.length, 1); assert.equal(h.state().propositions.length, 0);
   assert.deepEqual(h.graph, graphBefore);
@@ -443,7 +443,7 @@ test('file preflight rechecks active batches after a deferred catalog resolves',
   await h.startFile({ name: 'other.md', markdown: 'A different file confirmed during the pending catalog request.' });
   const before = h.disk(); assert.equal(h.state().batch.status, 'running');
   release(structuredClone(h.catalog));
-  await assert.rejects(pending, /generation batch is already active/);
+  await assert.rejects(pending, /이미 실행 중인 생성 작업이 있어요/);
   assert.deepEqual(h.disk(), before); assert.equal(h.workers.starts, 1);
   assert.equal(h.state().decks.length, 1); assert.equal(Object.keys(h.disk().fileSources).length, 1);
 });
@@ -489,7 +489,7 @@ test('identical files reopen renamed decks without catalog access; deleting the 
   assert.equal(opened.deckId, source.deckId); assert.equal(opened.state.decks[0].name, 'My renamed collection');
   const reviews = h.disk().reviews;
   await h.call('delete-deck', { id: source.deckId });
-  await assert.rejects(h.call('open-file-deck', { sourceId: source.id }), /File source not found/);
+  await assert.rejects(h.call('open-file-deck', { sourceId: source.id }), /파일 소스를 찾지 못했어요/);
   h.catalog.slots.cheap = { model: { provider: 'mock', id: 'cheap' }, thinkingLevel: 'off' };
   assert.ok((await h.call('preflight-file', input)).id);
   assert.equal(h.state().decks.length, 0); assert.equal(h.state().propositions.length, 0);
@@ -505,7 +505,7 @@ test('same-source exact statements and questions collapse across chunks; deletio
   let p = h.state().propositions[0];
   await h.call('save-cue', { propositionId: p.id, cueId: p.cues[0].id, question: 'Manual cue', answer: 'Manual answer', version: p.version });
   p = h.state().propositions[0];
-  await assert.rejects(h.call('delete-cue', { propositionId: p.id, cueId: p.cues[1].id, version: p.version }), /generation to finish or cancel/);
+  await assert.rejects(h.call('delete-cue', { propositionId: p.id, cueId: p.cues[1].id, version: p.version }), /생성이 끝나거나 취소된 뒤/);
   await h.grade({ propositionIds: [p.id] });
   const before = h.state().propositions[0], history = h.disk().reviews;
   for (const task of tasks.slice(1)) await h.complete(task, fileResult(fileFact('Do not rename', 'Shared statement', 'Manual cue', 'Deleted cue', 'New cue')));
@@ -551,7 +551,7 @@ test('file retries cover only failed source spans with current settings and cann
   assert.equal(h.state().batch.status, 'completed'); assert.equal(h.state().decks.length, 1);
   assert.deepEqual(h.state().propositions.find(p => p.id === accepted.id).schedule, progress);
   const starts = h.workers.starts;
-  await assert.rejects(h.call('preflight-file-retry', { batchId: batch.id }), /No failed file chunks/);
+  await assert.rejects(h.call('preflight-file-retry', { batchId: batch.id }), /실패한 파일 청크가 없어요/);
   assert.equal(h.workers.starts, starts); assert.equal(h.disk().reviews.length, 1);
   assert.equal(fs.readFileSync(path.join(h.directory, 'flashcards.json'), 'utf8').includes('Section 0'), false);
 });
@@ -598,7 +598,7 @@ test('confirmation failures do not retain unaccepted file metadata; stale plans 
   await assert.rejects(h.call('preflight-file-retry', { batchId: batch.id }), /ENOENT/);
   const changed = await h.call('preflight-file', { name: 'changed.md', markdown: 'Changed text.' });
   await h.call('save-settings', { thinkingOverride: 'low' });
-  await assert.rejects(h.call('start-generation', { preflightId: changed.id, requestId: 'stale-file-plan' }), /changed/);
+  await assert.rejects(h.call('start-generation', { preflightId: changed.id, requestId: 'stale-file-plan' }), /바뀌었어요/);
   assert.equal(h.workers.starts, 1);
 });
 
@@ -625,7 +625,7 @@ test('clearing overrides follows cheap configuration and unrelated generation se
   assert.equal(Object.hasOwn(h.state().settings, 'thinkingOverride'), false);
   await h.call('reveal-review', { ticketId: ticket.id });
   await h.call('rate-review', { ticketId: ticket.id, rating: 4, requestId: 'stable-rating' });
-  await assert.rejects(h.call('rate-review', { ticketId: ticket.id, rating: 1, requestId: 'stable-rating' }), /different work/);
+  await assert.rejects(h.call('rate-review', { ticketId: ticket.id, rating: 1, requestId: 'stable-rating' }), /다른 작업에 이미 사용됐어요/);
   assert.equal(h.state().propositions[0].schedule.reps, 1);
 });
 
@@ -637,7 +637,7 @@ test('same accepted generation request is reused but changed preflight identity 
   await flush();
   await h.call('start-generation', input);
   assert.equal(h.workers.starts, 1);
-  await assert.rejects(h.call('start-generation', { ...input, preflightId: 'different-plan' }), /different work/);
+  await assert.rejects(h.call('start-generation', { ...input, preflightId: 'different-plan' }), /다른 작업에 이미 사용됐어요/);
 });
 
 test('reordering skips deleted cues and archived propositions', async t => {
@@ -669,9 +669,9 @@ test('packing includes complete immediate chains and only active cues, never del
   assert.equal(JSON.stringify(input).includes('Deleted cue'), false);
   assert.equal(JSON.stringify(input).includes('Old answer'), false);
   assert.equal(input.sources[0].label, 'Source lesson');
-  assert.throws(() => pack(g, [], state), /Select at least one/);
-  assert.throws(() => pack(g, ['missing'], state), /no longer in the graph/);
-  assert.throws(() => pack({ ...g, propositions: g.propositions.filter(p => p.id !== 'b') }, ['c'], state), /Incomplete reasoning chain: b/);
+  assert.throws(() => pack(g, [], state), /명제를 하나 이상 골라/);
+  assert.throws(() => pack(g, ['missing'], state), /더 이상 지식 그래프에 없어요/);
+  assert.throws(() => pack({ ...g, propositions: g.propositions.filter(p => p.id !== 'b') }, ['c'], state), /추론 체인이 완성되지 않았어요: b/);
   assert.deepEqual(pack(g, ['c'], { ...state, settings: { ...state.settings, chunkBudget: 1 } }), [input], 'an indivisible target rides alone, outside context does not consume its budget');
 });
 
@@ -723,8 +723,8 @@ test('graph and file workers use native output handling for large, small and unk
 test('generation applies only accepted terminal success; invalid submissions repair and zero cards create no deck', async t => {
   const h = harness(t);
   const [task] = await h.start(['p1']);
-  assert.throws(() => h.workers.stage(task.id, result()), /Missing targets/);
-  assert.throws(() => h.workers.stage(task.id, result(cards('other', 'Wrong target'))), /Unknown or repeated/);
+  assert.throws(() => h.workers.stage(task.id, result()), /빠진 대상이 있어요/);
+  assert.throws(() => h.workers.stage(task.id, result(cards('other', 'Wrong target'))), /알 수 없거나 중복된 대상이에요/);
   h.workers.stage(task.id, result(cards('p1', 'A useful cue')));
   await flush();
   assert.equal(h.state().propositions.length, 0);
@@ -776,7 +776,7 @@ test('regeneration supplies active context only and preserves manual edits, memb
   assert.deepEqual(task.input.cards[0].active, [{ question: 'Manually edited', answer: 'Manual answer' }]);
   assert.equal(Object.hasOwn(task.input.cards[0], 'deleted'), false);
   assert.equal(JSON.stringify(task.input).includes('Do not recreate'), false);
-  assert.throws(() => h.workers.stage(task.id, result(cards('p1', 'Manually edited'))), /Duplicate question/);
+  assert.throws(() => h.workers.stage(task.id, result(cards('p1', 'Manually edited'))), /질문이 중복됐어요/);
   await h.complete(task, result(cards('p1', 'Do not recreate', 'Distinct new cue')));
   const after = h.state().propositions[0];
   assert.deepEqual(after.schedule, before.schedule);
@@ -795,7 +795,7 @@ test('review hides answer until reveal, requires reveal, and grading is idempote
   assert.equal(Object.hasOwn(ticket, 'answer'), false);
   assert.equal(JSON.stringify(ticket).includes('Answer:'), false);
   const requestId = randomUUID();
-  await assert.rejects(h.call('rate-review', { ticketId: ticket.id, rating: 3, requestId }), /Reveal/);
+  await assert.rejects(h.call('rate-review', { ticketId: ticket.id, rating: 3, requestId }), /답을 보여 주세요/);
   const revealed = await h.call('reveal-review', { ticketId: ticket.id });
   assert.equal(revealed.answer, 'Answer: Question');
   assert.deepEqual(Object.keys(revealed.intervals), ['1', '2', '3', '4']);
@@ -812,11 +812,11 @@ test('review tickets invalidate when card content or scheduling settings change'
   const { ticket } = await h.call('next-review');
   const p = h.state().propositions[0];
   await h.call('save-cue', { propositionId: p.id, cueId: p.cues[0].id, question: 'Changed question', answer: 'Changed answer', version: p.version });
-  await assert.rejects(h.call('reveal-review', { ticketId: ticket.id }), /changed elsewhere/);
+  await assert.rejects(h.call('reveal-review', { ticketId: ticket.id }), /다른 곳에서 바뀌었어요/);
   const next = (await h.call('next-review')).ticket;
   await h.call('reveal-review', { ticketId: next.id });
   await h.call('save-settings', { retention: .95 });
-  await assert.rejects(h.call('rate-review', { ticketId: next.id, rating: 4, requestId: randomUUID() }), /changed elsewhere/);
+  await assert.rejects(h.call('rate-review', { ticketId: next.id, rating: 4, requestId: randomUUID() }), /다른 곳에서 바뀌었어요/);
   assert.equal(h.disk().reviews.length, 0);
 });
 
@@ -908,7 +908,7 @@ test('cue filters are strict for empty, unknown, deleted or archived selections 
     assert.deepEqual(await h.call('next-review', { cueIds }), { ticket: null, remaining: 0 });
   }
   for (const cueIds of [null, p.cues[1].id, {}, [1], [p.cues[1].id, false], [[p.cues[1].id]]]) {
-    await assert.rejects(h.call('next-review', { cueIds }), /Invalid cue selection/);
+    await assert.rejects(h.call('next-review', { cueIds }), /카드 선택이 올바르지 않아요/);
   }
   for (const scope of [{ deckIds: [] }, { propositionIds: [] }]) {
     assert.equal((await h.call('next-review', { ...scope, cueIds: [p.cues[1].id] })).ticket, null);
@@ -1189,7 +1189,7 @@ test('restart reconciles accepted durable results exactly once and never replays
   h.dispose(); h.workers.tasks.delete(missing.id); h.activate();
   await flush();
   assert.equal(h.workers.starts, 2);
-  assert.match(h.state().batch.error, /worker record could not be read/);
+  assert.match(h.state().batch.error, /작업 기록을 읽지 못했어요/);
   assert.equal(h.state().propositions[0].cues.length, 1);
   // A transiently unreadable accepted record is recoverable, not auto-replayed.
   h.workers.tasks.set(missing.id, durableTask);
@@ -1209,7 +1209,7 @@ test('settings validate atomically and model resolution fails explicitly without
     assert.deepEqual(h.state(), before);
   }
   h.catalog.slots = {};
-  await assert.rejects(h.call('preflight', { propositionIds: ['p1'] }), /Configure the cheap model slot/);
+  await assert.rejects(h.call('preflight', { propositionIds: ['p1'] }), /경량 모델 슬롯을 설정하거나/);
   assert.equal(h.workers.starts, 0);
   assert.deepEqual(h.state().propositions, []);
 });

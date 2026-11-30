@@ -178,7 +178,7 @@ export function DraftShell({
 						<Conversation className="h-full min-w-0 flex-1" initial="instant">
 							<ConversationContent className="min-h-full gap-0 p-0">
 								<ConversationEmptyState
-									title={mode === "practice" ? "새 연습 세션" : "새 세션"}
+									title={mode === "practice" ? "새 연습" : "새 수업"}
 									description={
 										mode === "practice"
 											? "지식 그래프에서 노드를 고르거나, 연습하고 싶은 내용을 적거나, 직접 문제를 가져오세요."

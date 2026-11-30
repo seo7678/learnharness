@@ -55,10 +55,10 @@ function openStore(directory) {
   let state;
   try { state = JSON.parse(fs.readFileSync(file, 'utf8')); }
   catch (error) {
-    if (error.code !== 'ENOENT') throw new Error(`Could not read Flashcards data: ${error.message}`);
+    if (error.code !== 'ENOENT') throw new Error(`암기 카드 데이터를 읽지 못했어요: ${error.message}`);
     state = { version: 1, revision: 0, settings: defaults(), decks: [], propositions: {}, reviews: [], batches: [] };
   }
-  if (state.version !== 1 || !Number.isSafeInteger(state.revision) || !Array.isArray(state.decks) || !Array.isArray(state.reviews) || !Array.isArray(state.batches) || !state.propositions || !state.settings) throw new Error('Unsupported or invalid Flashcards data. No data was changed.');
+  if (state.version !== 1 || !Number.isSafeInteger(state.revision) || !Array.isArray(state.decks) || !Array.isArray(state.reviews) || !Array.isArray(state.batches) || !state.propositions || !state.settings) throw new Error('암기 카드 데이터가 올바르지 않아 지원할 수 없어요. 데이터는 바꾸지 않았어요.');
   const migrated = structuredClone(state);
   if (migrate(migrated)) {
     migrated.revision++;
@@ -66,7 +66,7 @@ function openStore(directory) {
     state = migrated;
   }
   const sourceFile = id => {
-    if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new Error('Invalid file source ID.');
+    if (typeof id !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) throw new Error('파일 소스 ID가 올바르지 않아요.');
     return path.join(directory, 'sources', `${id}.md`);
   };
   return {

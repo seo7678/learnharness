@@ -61,15 +61,15 @@ test("off by default; enabling persists before probing and reveals the version/a
 	assert.equal(toggle().getAttribute("aria-checked"), "false"); assert(!button());
 	assert.deepEqual(calls, ["GET /api/settings"]);
 	await act(async () => toggle().click());
-	assert.equal(toggle().getAttribute("aria-checked"), "true"); assert.equal(label(), "Not found");
+	assert.equal(toggle().getAttribute("aria-checked"), "true"); assert.equal(label(), "찾을 수 없음");
 	assert(calls.indexOf("PUT /api/settings/claudeCode") < calls.indexOf("GET /api/claude-code"));
 	assert.notEqual(toggle().parentElement, button().parentElement);
 	assert.equal(document.querySelector('[role="status"]')?.parentElement, button().parentElement);
-	assert.match(document.body.textContent ?? "", /no background process required/);
-	assert.match(document.body.textContent ?? "", /not authentication, model access, or quota/);
-	assert.match(document.body.textContent ?? "", /Claude Code controls billing/);
-	assert.match(document.body.textContent ?? "", /Verify AI claims independently—they may be inaccurate, incomplete, misleading, or outdated\./);
-	assert(document.querySelector("strong")?.textContent?.includes("Install and authenticate"));
+	assert.match(document.body.textContent ?? "", /백그라운드 프로세스는 필요 없어요/);
+	assert.match(document.body.textContent ?? "", /인증, 모델 접근, 사용량 한도는 확인하지 않아요/);
+	assert.match(document.body.textContent ?? "", /요금은 Claude Code에서 관리해요/);
+	assert.match(document.body.textContent ?? "", /AI 답변은 부정확하거나 불완전하거나 오래됐을 수 있어요\. 직접 확인해 주세요/);
+	assert(document.querySelector("strong")?.textContent?.includes("터미널에서 Claude Code를 설치하고 인증한 뒤"));
 	assert.equal(document.querySelector("a")?.getAttribute("href"), "https://code.claude.com/docs/en/setup");
 	await act(async () => toggle().click());
 	assert.equal(toggle().getAttribute("aria-checked"), "false"); assert(!button()); assert.equal(label(), undefined);
@@ -79,23 +79,23 @@ test("off by default; enabling persists before probing and reveals the version/a
 test("recheck matches Connect styling; Manage remains ghost", async () => {
 	fixture(async () => Response.json(status("not-found"))); await mount();
 	const row = (action: string) => parseHTML(renderToStaticMarkup(<ConnectionRow label="Fixture" action={action} disabled={false} onAction={() => {}} />)).document.querySelector("button")!;
-	assert.equal(button().getAttribute("class"), row("Connect").getAttribute("class"));
+	assert.equal(button().getAttribute("class"), row("연결").getAttribute("class"));
 	assert.equal(button().getAttribute("data-variant"), "outline");
-	assert.equal(row("Manage").getAttribute("data-variant"), "ghost");
+	assert.equal(row("관리").getAttribute("data-variant"), "ghost");
 });
 
 for (const [value, text] of [
-	[status("not-found"), "Not found"],
-	[status("meets-minimum", "2.1.310"), "Version 2.1.310 · meets minimum"],
-	[status("update-required", "2.1.258"), "Version 2.1.258 · update required"],
-	[status("version-unchecked"), "Version could not be checked"],
+	[status("not-found"), "찾을 수 없음"],
+	[status("meets-minimum", "2.1.310"), "버전 2.1.310 · 최소 버전 충족"],
+	[status("update-required", "2.1.258"), "버전 2.1.258 · 업데이트 필요"],
+	[status("version-unchecked"), "버전을 확인하지 못했어요"],
 ] as const) test(`installation display: ${text}`, () => assert.equal(claudeCodeStatusLabel(value), text));
 
 test("enabled mount checks once; outlined Check again refreshes without probing authentication", async () => {
 	let probes = 0;
 	const calls = fixture(async () => Response.json(++probes === 1 ? status("not-found") : status("meets-minimum", "2.1.310")));
-	await mount(); assert.equal(label(), "Not found");
-	await act(async () => button().click()); assert.equal(label(), "Version 2.1.310 · meets minimum");
+	await mount(); assert.equal(label(), "찾을 수 없음");
+	await act(async () => button().click()); assert.equal(label(), "버전 2.1.310 · 최소 버전 충족");
 	assert.equal(calls.filter((call) => call === "GET /api/claude-code").length, 2);
 });
 
@@ -103,7 +103,7 @@ test("failed opt-in save stays collapsed/off and never probes", async () => {
 	const calls = fixture(async () => assert.fail("must not probe"), false, true);
 	await mount(); await act(async () => toggle().click());
 	assert.equal(toggle().getAttribute("aria-checked"), "false"); assert(!button());
-	assert.match(document.querySelector('[role="alert"]')?.textContent ?? "", /Could not save/);
+	assert.match(document.querySelector('[role="alert"]')?.textContent ?? "", /Claude Code 설정을 저장하지 못했어요/);
 	assert(!calls.includes("GET /api/claude-code"));
 });
 
@@ -111,7 +111,7 @@ test("slow checks disable recheck; switching off aborts pending version work wit
 	let signal: AbortSignal | null | undefined;
 	let resolve!: (response: Response) => void;
 	fixture((init) => { signal = init?.signal; return new Promise<Response>((done) => { resolve = done; }); });
-	await mount(); assert.equal(label(), "Checking…"); assert(button().disabled); assert(!toggle().disabled);
+	await mount(); assert.equal(label(), "확인하는 중…"); assert(button().disabled); assert(!toggle().disabled);
 	await act(async () => toggle().click()); assert(signal?.aborted); assert(!button());
 	await act(async () => resolve(Response.json(status("meets-minimum", "2.1.310")))); assert.equal(label(), undefined);
 });
@@ -123,8 +123,8 @@ for (const failure of ["network", "http", "payload"] as const) test(`${failure} 
 		if (failure === "network") throw new Error("offline");
 		return failure === "http" ? new Response(null, { status: 503 }) : Response.json({ state: "authenticated" });
 	});
-	await mount(); assert.equal(label(), "Version 2.1.310 · meets minimum");
-	await act(async () => button().click()); assert.equal(label(), "Version could not be checked"); assert(!button().disabled);
+	await mount(); assert.equal(label(), "버전 2.1.310 · 최소 버전 충족");
+	await act(async () => button().click()); assert.equal(label(), "버전을 확인하지 못했어요"); assert(!button().disabled);
 });
 
 function CatalogReader() {

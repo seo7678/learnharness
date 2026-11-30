@@ -10,7 +10,7 @@ function mountRecordedTests(container: HTMLElement, ctx: PluginFrontendContext, 
   const result = "result" in outcome ? readTestResult(outcome.result) : null;
   const failure: CodingTestResult = {
     status: "error", exitCode: null, stdout: "", stderr: "", stdoutTruncated: false, stderrTruncated: false,
-    message: "error" in outcome ? outcome.error : "Saved test result is unavailable.",
+    message: "error" in outcome ? outcome.error : "저장된 테스트 결과를 불러올 수 없어요.",
   };
   return mountTestResult(container, ctx.ui, result ?? failure, signal, headerContainer);
 }
