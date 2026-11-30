@@ -1,0 +1,49 @@
+/* Opt-in arcade skin. All selectors are gated by the resolved theme id. */
+@font-face {
+	font-family: "Arcade Nanum";
+	src: local("NanumSquare Neo"), local("NanumSquareNeo-Variable");
+	font-weight: 100 900;
+}
+@font-face {
+	font-family: "Arcade Gmarket";
+	src: local("GmarketSansBold"), local("Gmarket Sans Bold"), local("GmarketSans");
+	font-weight: 700 900;
+}
+html[data-lh-theme="arcade-pink"] {
+	--font-ui: "Arcade Nanum", "NanumSquare Neo", "Malgun Gothic", sans-serif;
+	--font-prose: "Arcade Nanum", "NanumSquare Neo", "Malgun Gothic", sans-serif;
+	--font-title: "Arcade Gmarket", "GmarketSans", "Malgun Gothic", sans-serif;
+}
+html[data-lh-theme="arcade-pink"] body {
+	font-family: "Arcade Nanum", "NanumSquare Neo", "Malgun Gothic", sans-serif;
+	background: repeating-linear-gradient(135deg, transparent 0 8px, rgba(112,69,98,.035) 9px 10px), linear-gradient(115deg, transparent 56%, rgba(212,240,74,.3) 56% 58%, transparent 58% 61%, rgba(127,216,240,.3) 61% 62%, transparent 62% 75%, rgba(246,168,200,.28) 75% 81%, transparent 81%), #fdf2f7;
+	background-attachment: fixed;
+}
+html[data-lh-theme="arcade-pink"] :is(.font-ui, .font-sans, .lh-prose, .lh-input) { font-family: "Arcade Nanum", "NanumSquare Neo", "Malgun Gothic", sans-serif; }
+html[data-lh-theme="arcade-pink"] :is(.font-title, h1, h2) { font-family: "Arcade Gmarket", "GmarketSans", "Malgun Gothic", sans-serif; font-weight: 900; letter-spacing: -.035em; }
+html[data-lh-theme="arcade-pink"] aside > div { background: #fff; border-right: 2px solid #ec3a84; }
+html[data-lh-theme="arcade-pink"] aside [data-testid="session-row"] { border-radius: 12px; }
+html[data-lh-theme="arcade-pink"] aside [data-testid="session-row"].bg-accent { background: #fce5ef; box-shadow: inset 4px 0 #ec3a84; }
+html[data-lh-theme="arcade-pink"] :is([data-testid="session-kind-filter"], [data-testid="home-mode-switch"]) { background: #fce5ef; border-radius: 999px; }
+html[data-lh-theme="arcade-pink"] :is([data-testid="session-kind-filter"], [data-testid="home-mode-switch"]) button { border-radius: 999px; }
+html[data-lh-theme="arcade-pink"] header.lh-wco-gutter { background: #221e2e; color: white; border-bottom: 4px solid #ec3a84; position: relative; }
+html[data-lh-theme="arcade-pink"] header.lh-wco-gutter::after { content: ""; display: block; width: 42px; height: 30px; margin-left: auto; flex: none; transform: skewX(-18deg); background: linear-gradient(90deg,#c8e83a 0 25%, transparent 25% 35%, #ffd43b 35% 60%, transparent 60% 70%, #ff6fa8 70% 95%,transparent 95%); }
+html[data-lh-theme="arcade-pink"] header.lh-wco-gutter :is(.font-title, h1, h2) { color: white; font-style: italic; }
+html[data-lh-theme="arcade-pink"] header.lh-wco-gutter button { color: white; }
+html[data-lh-theme="arcade-pink"] :is([data-attachment-composer], [data-testid="composer"]) { background: white; border: 3px solid #ec3a84; border-radius: 24px; box-shadow: 0 6px 20px rgba(236,58,132,.13); }
+html[data-lh-theme="arcade-pink"] [data-testid="composer"] [data-attachment-composer] { border: 0; box-shadow: none; }
+html[data-lh-theme="arcade-pink"] :is([data-session-surface], main) .bg-card:not([data-attachment-composer]) { border-radius: 18px; box-shadow: 0 6px 20px rgba(236,58,132,.10); }
+html[data-lh-theme="arcade-pink"] :is([data-session-surface], main) h2 { color: #b51f5b; border-left: 4px solid #ec3a84; padding-left: 10px; }
+html[data-lh-theme="arcade-pink"] [data-attachment-composer] button.bg-primary { background: #d6246e; color: white; border-radius: 50%; }
+html[data-lh-theme="arcade-pink"] :is([role="dialog"], [role="menu"], [role="listbox"], [data-lh-menu]) { border-radius: 18px; box-shadow: 0 6px 20px rgba(236,58,132,.14); }
+html[data-lh-theme="arcade-pink"] :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea) { border-radius: 12px; }
+html[data-lh-theme="arcade-pink"] :is(input, select, textarea):focus { border-color: #ec3a84; outline: none; }
+html[data-lh-theme="arcade-pink"] button { border-radius: 999px; }
+html[data-lh-theme="arcade-pink"] button.bg-primary { background: #c51e62; color: #fff; }
+html[data-lh-theme="arcade-pink"] button:hover:not(:disabled) { filter: brightness(1.05); }
+html[data-lh-theme="arcade-pink"] [role="switch"][data-state="checked"] { background: #ec3a84; }
+html[data-lh-theme="arcade-pink"] [role="switch"][data-state="unchecked"] { background: #e4dee8; }
+html[data-lh-theme="arcade-pink"] .lh-prose :is(h1,h2) { border-left: 5px solid #ec3a84; padding-left: 12px; }
+html[data-lh-theme="arcade-pink"] .lh-prose :is(strong,b) { color: #b51f5b; }
+html[data-lh-theme="arcade-pink"] * { scrollbar-color: #e9b6cc transparent; }
+html[data-lh-theme="arcade-pink"] ::-webkit-scrollbar-thumb { background: #e9b6cc; }

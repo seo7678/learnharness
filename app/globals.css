@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./skin-arcade.css"; /* Arcade Pink opt-in skin */
 /* The bare .container utility is unused. Its viewport breakpoints still
    trigger document-wide style/layout work on long transcripts. */
 @source not inline("container");

@@ -153,6 +153,11 @@ export const BUILTIN_THEMES: readonly Theme[] = [
 			error: "#ef4444", success: "#22c55e", warning: "#f59e0b",
 		},
 	},
+	builtin("Arcade Pink", "light", {
+		background: "#FDF2F7", surface: "#FFFFFF", border: "#F1D3E0", text: "#2A2533", textMuted: "#7A7086",
+		accent: "#EC3A84", bold: "#D6246E", italic: "#1F9BC2", code: "#E26A12",
+		error: "#E5484D", success: "#1FBF83", warning: "#FF9A3C",
+	}),
 	builtin("Catppuccin Latte", "light", {
 		background: "#eff1f5", surface: "#e6e9ef", border: "#ccd0da", text: "#4c4f69", textMuted: "#6c6f85",
 		accent: "#8839ef", bold: "#7287fd", italic: "#ea76cb", code: "#fe640b",

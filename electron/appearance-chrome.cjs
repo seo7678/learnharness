@@ -7,6 +7,7 @@ const path = require("node:path");
 
 const PRESET_APPEARANCE = {
 	default: { mode: "dark", background: "#141414" },
+	"arcade-pink": { mode: "light", background: "#FDF2F7" },
 	"catppuccin-latte": { mode: "light", background: "#eff1f5" },
 	"catppuccin-frappe": { mode: "dark", background: "#303446" },
 	"catppuccin-macchiato": { mode: "dark", background: "#24273a" },

@@ -192,7 +192,7 @@ export function AppearanceProvider({
 	// mounted provider retains a newer local save. Reapply that live state
 	// when the server-rendered palette changes, even within the same mode.
 	const serverKey = JSON.stringify(themeVars(effectiveColors(initialTheme, initialAppearance), initialTheme.mode));
-	const key = useMemo(() => JSON.stringify([vars, serverKey]), [vars, serverKey]);
+	const key = useMemo(() => JSON.stringify([vars, serverKey, activeTheme.id, initialTheme.id]), [vars, serverKey, activeTheme.id, initialTheme.id]);
 	// REMOVAL is half the job (owner repro, fix wave): a later write that
 	// OMITS a var (empty font = factory, serif toggle back on) must clear
 	// the previously-set inline value or the stale one wins forever. Every
@@ -207,6 +207,7 @@ export function AppearanceProvider({
 		if (appliedRef.current === key) return;
 		appliedRef.current = key;
 		const root = document.documentElement;
+		root.dataset.lhTheme = activeTheme.id;
 		for (const name of staleVarNames([...appliedNamesRef.current], vars)) {
 			root.style.removeProperty(name);
 			appliedNamesRef.current.delete(name);
