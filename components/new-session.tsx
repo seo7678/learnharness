@@ -178,11 +178,11 @@ export function DraftShell({
 						<Conversation className="h-full min-w-0 flex-1" initial="instant">
 							<ConversationContent className="min-h-full gap-0 p-0">
 								<ConversationEmptyState
-									title={mode === "practice" ? "New practice session" : "New session"}
+									title={mode === "practice" ? "새 연습 세션" : "새 세션"}
 									description={
 										mode === "practice"
-											? "Pick nodes from your knowledge graph, describe what you want to practice, or bring your own problem."
-											: "The teacher will open by probing what you already know."
+											? "지식 그래프에서 노드를 고르거나, 연습하고 싶은 내용을 적거나, 직접 문제를 가져오세요."
+											: "선생님이 먼저 이미 알고 있는 것을 확인하며 시작합니다."
 									}
 								/>
 							</ConversationContent>
@@ -212,7 +212,7 @@ export function DraftShell({
 										// input (owner refinement round, 2026-09-24) — no lesson has
 										// started yet, so the composer must not read like one is in
 										// flight.
-										placeholder={mode === "practice" ? "What do you want to practice?" : "What do you want to learn?"}
+										placeholder={mode === "practice" ? "무엇을 연습하고 싶나요?" : "무엇을 배우고 싶나요?"}
 									/>
 								</div>
 								<StatsBar
@@ -376,7 +376,7 @@ export function NewSession({ initialConfigured, mode = "teach" }: { initialConfi
 								onClick={() => setSetupOpen(true)}
 								className="rounded-sm border border-border bg-card px-3 py-1.5 font-ui text-xs text-foreground transition-colors hover:border-muted-foreground/50 hover:bg-accent cursor-pointer"
 							>
-								Set up your models
+								모델 설정
 							</button>
 						)
 					)

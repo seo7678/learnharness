@@ -727,8 +727,8 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 			}}
 		>
 			<div className="mb-2 flex items-center gap-2">
-				<span className="text-sm font-medium">The plan</span>
-				<span className="text-xs text-muted-foreground">live — statuses derive from your check outcomes</span>
+				<span className="text-sm font-medium">학습 계획</span>
+				<span className="text-xs text-muted-foreground">실시간 — 확인 문제 결과에 따라 상태가 바뀝니다</span>
 				<Hint label="Close" binding="escape" side="left">
 <button
 					type="button"
@@ -783,9 +783,9 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 						</div>
 						<PlanLayoutProbe probe={plan.probe} />
 						<div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-2">
-							<span className="text-xs text-muted-foreground/60">Drag to pan · scroll to zoom</span>
+							<span className="text-xs text-muted-foreground/60">드래그로 이동 · 스크롤로 확대/축소</span>
 							<div className="flex gap-1">
-								<Hint label="Zoom out" side="bottom">
+								<Hint label="축소" side="bottom">
 <button
 									type="button"
 									aria-label="Zoom out"
@@ -795,7 +795,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 									<MinusIcon className="size-3.5" />
 								</button>
 </Hint>
-								<Hint label="Fit plan to screen" side="bottom">
+								<Hint label="화면에 맞추기" side="bottom">
 <button
 									type="button"
 									aria-label="Fit plan to screen"
@@ -806,7 +806,7 @@ export function PlanPopup({ messages, onClose }: { messages: readonly PopupMessa
 									<MaximizeIcon className="size-3.5" />
 								</button>
 </Hint>
-								<Hint label="Zoom in" side="bottom">
+								<Hint label="확대" side="bottom">
 <button
 									type="button"
 									aria-label="Zoom in"

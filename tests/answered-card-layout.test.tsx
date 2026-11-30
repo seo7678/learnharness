@@ -134,7 +134,7 @@ test("the question card stand-in mirrors the pending card: options, I don't know
 		assert.match(row.className, /items-center/);
 		assert.doesNotMatch(row.firstElementChild!.className, /mt-0\.5/);
 	}
-	assert.ok(quiz.confidence?.textContent?.includes("Confidence"));
+	assert.ok(quiz.confidence?.textContent?.includes("확신도"));
 
 	const ask = questionCardStandIn(document as unknown as Document, {
 		label: "Question", kind: "ask", multiSelect: true,

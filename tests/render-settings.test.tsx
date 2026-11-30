@@ -55,8 +55,8 @@ describe("SettingsDialog (the designed surface, SSR)", () => {
 	it("built-in navigation uses the agreed decorative Lucide icons without changing labels or selection", () => {
 		const { document } = parseHTML(renderToStaticMarkup(<SettingsDialogBody onClose={() => {}} />));
 		const expected = [
-			["keys", "Providers", "key"],
-			["agent", "Agent", "bot"],
+			["keys", "제공자", "key"],
+			["agent", "에이전트", "bot"],
 			["appearance", "Appearance", "palette"],
 			["graph", "Graph", "waypoints"],
 			["keyboard", "Keyboard", "keyboard"],
@@ -355,7 +355,7 @@ describe("GraphSection — master switch + chunk budget (wave 7 + 2026-10-02)", 
 describe("KeysSection (thin SSR)", () => {
 	it("SSR = the loading state (effects never fire)", () => {
 		const html = renderToStaticMarkup(<KeysSection />);
-		assert.ok(html.includes("Loading keys…"));
+		assert.ok(html.includes("키 불러오는 중…"));
 	});
 });
 
